@@ -10,15 +10,19 @@ import UIKit
 
 class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
 
-    // All VCs in tab order: Hex=0, Binary=1, Decimal=2, Octal=3, Settings=4. Octal isn't in
-    // the storyboard; it's built in code and inserted in viewDidLoad.
+    // All VCs in storyboard tab order: Hex=0, Octal=1, Binary=2, Decimal=3, Settings=4
     private var allViewControllers: [UIViewController] = []
     private var enabledStates: [Bool] = [true, true, true, true, true]
-    static let octalTabIndex = 3
+    static let hexTabIndex = 0
+    static let octalTabIndex = 1
+    static let binaryTabIndex = 2
+    static let decimalTabIndex = 3
 
-    // Saved defaultTabIndex → tab index. 3 already meant "Off" in saved preferences
-    // before Octal existed, so Octal is saved as 4.
-    private static let defaultTabToTabIndex: [Int32: Int] = [0: 0, 1: 1, 2: 2, 4: 3]
+    // Saved defaultTabIndex → tab index. The saved values predate Octal (0 = Hex,
+    // 1 = Binary, 2 = Decimal, 3 = Off), so Octal is saved as 4.
+    private static let defaultTabToTabIndex: [Int32: Int] = [
+        0: hexTabIndex, 1: binaryTabIndex, 2: decimalTabIndex, 4: octalTabIndex
+    ]
     var stateController: StateController?
 
     func setState(state: StateController) {
@@ -32,16 +36,8 @@ class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
             traitOverrides.horizontalSizeClass = .compact
         }
 
-        // Capture the full VC list before any tabs are removed, with Octal inserted
-        // before Settings
-        var tabs = viewControllers ?? []
-        let octal = OctalViewController()
-        if let stateController = stateController {
-            octal.setState(state: stateController)
-        }
-        tabs.insert(octal, at: min(Self.octalTabIndex, tabs.count))
-        allViewControllers = tabs
-        viewControllers = tabs
+        // Capture the full VC list before any tabs are removed
+        allViewControllers = viewControllers ?? []
 
         stateController?.convValues.wordSize = DataPersistence.loadWordSize()
         stateController?.convValues.persistHistory = DataPersistence.loadPersistHistory()
@@ -67,9 +63,9 @@ class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
 
         // Remove disabled tabs before any child VC loads (avoids mutating viewControllers
         // from within a child VC's own viewDidLoad, which crashes on iOS 26+)
-        if !savedPreferences.hexTabState { setTab(0, enabled: false) }
-        if !savedPreferences.binTabState { setTab(1, enabled: false) }
-        if !savedPreferences.decTabState { setTab(2, enabled: false) }
+        if !savedPreferences.hexTabState { setTab(Self.hexTabIndex, enabled: false) }
+        if !savedPreferences.binTabState { setTab(Self.binaryTabIndex, enabled: false) }
+        if !savedPreferences.decTabState { setTab(Self.decimalTabIndex, enabled: false) }
         if !savedPreferences.octTabState { setTab(Self.octalTabIndex, enabled: false) }
 
         // Honor the user's default tab preference
@@ -82,7 +78,7 @@ class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
         }
     }
 
-    // Enable or disable a tab by its original storyboard index.
+    // Enable or disable a tab by its index in allViewControllers (the constants above).
     func setTab(_ index: Int, enabled: Bool) {
         guard index < enabledStates.count else { return }
 

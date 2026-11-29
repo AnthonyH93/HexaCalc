@@ -190,7 +190,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                 return cell
             }
             // Binary
-            else if indexPath.row == 1 {
+            else if indexPath.row == 2 {
                 // Show switch
                 let cell = self.tableView.dequeueReusableCell(withIdentifier: "BinarySwitch", for: indexPath) as! SwitchTableViewCell
                 cell.configure(isOn: preferences.binTabState, colour: self.preferences.colour)
@@ -199,7 +199,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                 return cell
             }
             // Decimal
-            else if indexPath.row == 2 {
+            else if indexPath.row == 3 {
                 // Show switch
                 let cell = self.tableView.dequeueReusableCell(withIdentifier: "DecimalSwitch", for: indexPath) as! SwitchTableViewCell
                 cell.configure(isOn: preferences.decTabState, colour: self.preferences.colour)
@@ -208,7 +208,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                 return cell
             }
             // Octal
-            else if indexPath.row == 3 {
+            else if indexPath.row == 1 {
                 let cell = self.tableView.dequeueReusableCell(withIdentifier: "OctalSwitch", for: indexPath) as! SwitchTableViewCell
                 cell.configure(isOn: preferences.octTabState, colour: self.preferences.colour)
                 cell.textLabel?.text = "Octal"
@@ -379,8 +379,8 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
             // Navigate to Override default selected tab view
             if let _ = tableView.cellForRow(at: indexPath), let destinationViewController = navigationController?.storyboard?.instantiateViewController(withIdentifier: SettingsSelectionViewController.identifier) as? SettingsSelectionViewController {
                 // "Off" was saved as 3 before Octal existed, so Octal is saved as 4
-                destinationViewController.selectionList = ["Hexadecimal", "Binary", "Decimal", "Octal", "Off"]
-                destinationViewController.rowValues = [0, 1, 2, 4, 3]
+                destinationViewController.selectionList = ["Hexadecimal", "Octal", "Binary", "Decimal", "Off"]
+                destinationViewController.rowValues = [0, 4, 1, 2, 3]
                 destinationViewController.preferences = self.preferences
                 destinationViewController.selectedIndex = Int(self.preferences.defaultTabIndex)
                 destinationViewController.selectionType = SelectionType.defaultTabIndex
@@ -525,7 +525,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
                                               historyEnabled: preferences.historyEnabled, telemetryEnabled: preferences.telemetryEnabled, liquidGlassButtons: preferences.liquidGlassButtons)
         DataPersistence.savePreferences(userPreferences: userPreferences)
-        (tabBarController as? HexaCalcTabBarController)?.setTab(0, enabled: sender.isOn)
+        (tabBarController as? HexaCalcTabBarController)?.setTab(HexaCalcTabBarController.hexTabIndex, enabled: sender.isOn)
         self.preferences = userPreferences
         
         telemetryManager.sendSettingsSignal(
@@ -545,7 +545,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
                                               historyEnabled: preferences.historyEnabled, telemetryEnabled: preferences.telemetryEnabled, liquidGlassButtons: preferences.liquidGlassButtons)
         DataPersistence.savePreferences(userPreferences: userPreferences)
-        (tabBarController as? HexaCalcTabBarController)?.setTab(1, enabled: sender.isOn)
+        (tabBarController as? HexaCalcTabBarController)?.setTab(HexaCalcTabBarController.binaryTabIndex, enabled: sender.isOn)
         self.preferences = userPreferences
         
         telemetryManager.sendSettingsSignal(
@@ -585,7 +585,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
                                               historyEnabled: preferences.historyEnabled, telemetryEnabled: preferences.telemetryEnabled, liquidGlassButtons: preferences.liquidGlassButtons)
         DataPersistence.savePreferences(userPreferences: userPreferences)
-        (tabBarController as? HexaCalcTabBarController)?.setTab(2, enabled: sender.isOn)
+        (tabBarController as? HexaCalcTabBarController)?.setTab(HexaCalcTabBarController.decimalTabIndex, enabled: sender.isOn)
         self.preferences = userPreferences
         
         telemetryManager.sendSettingsSignal(

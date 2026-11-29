@@ -104,7 +104,7 @@ class OctalHexaCalcUITests: XCTestCase {
         XCTAssertEqual(octalLabel(app), "7")
     }
 
-    func testDedicatedOperatorKeys() throws {
+    func testBitwiseAndSecondFunctionKeys() throws {
         let app = XCUIApplication()
 
         type(app, "777")
@@ -113,8 +113,12 @@ class OctalHexaCalcUITests: XCTestCase {
         UITestHelper.equals(app: app)
         XCTAssertEqual(octalLabel(app), "70")
 
-        // 26₈ = 22, 22 mod 7 = 1
+        // 2nd swaps ÷ × − + for 2's, MOD, <<X, >>X (like Hex)
         UITestHelper.clear(app: app)
+        app.buttons[UITestHelper.second].tap()
+        XCTAssertFalse(app.buttons["÷"].exists)
+
+        // 26₈ = 22, 22 mod 7 = 1
         type(app, "26")
         app.buttons[UITestHelper.mod].tap()
         type(app, "7")
@@ -134,6 +138,15 @@ class OctalHexaCalcUITests: XCTestCase {
         type(app, "3")
         UITestHelper.equals(app: app)
         XCTAssertEqual(octalLabel(app), "10")
+
+        // 2's complement of 1 at 64 bits is all ones
+        UITestHelper.clear(app: app)
+        type(app, "1")
+        app.buttons[UITestHelper.twos].tap()
+        XCTAssertEqual(octalLabel(app), "1777777777777777777777")
+
+        app.buttons[UITestHelper.second].tap()
+        XCTAssert(app.buttons["÷"].exists)
     }
 
     func testValueIsSharedWithOtherTabs() throws {

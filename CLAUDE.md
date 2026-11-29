@@ -28,9 +28,9 @@ xcodebuild -scheme HexaCalc -project HexaCalc.xcodeproj test -only-testing HexaC
 
 ## Architecture
 
-HexaCalc is a UIKit tab-bar calculator app for decimal, hexadecimal, binary, and octal arithmetic. The tabs are: Hexadecimal, Binary, Decimal, Octal, Settings.
+HexaCalc is a UIKit tab-bar calculator app for decimal, hexadecimal, binary, and octal arithmetic. The tabs are: Hexadecimal, Octal, Binary, Decimal, Settings.
 
-The Octal tab is off by default (`UserPreferences.octTabState`, which decodes to `false` for upgraders). Unlike the other calculators it isn't in `Main.storyboard`: `OctalViewController` builds its view in code, and `HexaCalcTabBarController.viewDidLoad` inserts it at index 3 (`octalTabIndex`). It has no `octVal`; it reads `hexVal` and writes all three shared strings. The saved `defaultTabIndex` keeps `3 = Off` from before Octal existed, so Octal is saved as `4` and mapped to its tab index (`defaultTabToTabIndex`, and `rowValues` in `SettingsSelectionViewController`).
+The Octal tab is off by default (`UserPreferences.octTabState`, which decodes to `false` for upgraders). Its scene in `Main.storyboard` is a copy of Decimal's (same 5×4 grid and label), with a 2nd key like Hex's; it sits at tab index 1 (`HexaCalcTabBarController.octalTabIndex`). Use the tab-index constants there (`hexTabIndex`, `binaryTabIndex`, ...) rather than literal indices. It has no `octVal`; it reads `hexVal` and writes all three shared strings. The saved `defaultTabIndex` keeps `3 = Off` from before Octal existed, so Octal is saved as `4` and mapped to its tab index (`defaultTabToTabIndex`, and `rowValues` in `SettingsSelectionViewController`).
 
 ### State sharing between tabs
 
