@@ -47,6 +47,7 @@ class DecimalViewController: CalculatorViewController {
     override var historyFlagReadMask: Int32 { 1 }
     override var historyFlagShift: Int32 { 0 }
     override var historyFlagClearMask: Int32 { 6 }
+    override var historyFileIdentifier: String { "decimal" }
 
     override func deleteLastDigit() {
         deletePressed(DELBtn)

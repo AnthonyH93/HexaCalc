@@ -117,6 +117,7 @@ enum TelemetrySettingsAction: String {
     case History = "historyButtonViewChanged"
     case ClearHistory = "clearLocalHistory"
     case HistoryEnabled = "historyEnabledSwitchPressed"
+    case PersistHistory = "persistHistorySwitchPressed"
     // About the app actions
     case OpenSource = "openSourcePressed"
     case Share = "sharePressed"

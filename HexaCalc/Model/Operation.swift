@@ -10,7 +10,7 @@ import Foundation
 
 // Used by all calculators
 // Defines set of possible operations
-enum Operation: String {
+enum Operation: String, Codable {
     case Add = "+"
     case Subtract = "-"
     case Divide = "÷"

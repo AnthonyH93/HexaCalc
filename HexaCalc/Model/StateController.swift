@@ -26,6 +26,8 @@ struct convVals{
     // Acts as a binary flag (1 bit for each calculator)
     var clearLocalHistory: Int32 = 0
     var defaultTabIndex: Int32 = 3
+    // Whether calculation history is saved to disk and restored on the next launch
+    var persistHistory: Bool = true
     // Integer width shared by the Hexadecimal and Binary calculators
     var wordSize: WordSize = WordSize.defaultSize
 }

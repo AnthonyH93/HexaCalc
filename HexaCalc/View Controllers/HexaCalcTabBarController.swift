@@ -30,6 +30,7 @@ class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
         allViewControllers = viewControllers ?? []
 
         stateController?.convValues.wordSize = DataPersistence.loadWordSize()
+        stateController?.convValues.persistHistory = DataPersistence.loadPersistHistory()
 
         guard let savedPreferences = DataPersistence.loadPreferences() else { return }
 

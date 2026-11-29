@@ -35,6 +35,9 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
     private var lastLayoutSize: CGSize = .zero
     var currentlyRecognizingDoubleTap = false
     var calculationHistory: [CalculationData] = []
+    // The persistHistory setting as of the last time this tab synced its history with disk,
+    // so turning saving back on writes out what was recorded while it was off
+    private var historyPersistedOnLastSync = false
     var operationStack: [(leftValue: String, operation: Operation)] = []
     let telemetryManager = TelemetryManager.sharedTelemetryManager
 
@@ -57,6 +60,11 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
     // Mask to AND when clearing this VC's bit from clearLocalHistory
     var historyFlagClearMask: Int32 {
         fatalError("Subclass must override historyFlagClearMask")
+    }
+
+    // Name of this calculator's saved history file (see HistoryPersistence)
+    var historyFileIdentifier: String {
+        fatalError("Subclass must override historyFileIdentifier")
     }
 
     // Called by the swipe-to-delete gesture; forward to the subclass delete action
@@ -122,6 +130,11 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         )
         setupOutputLabelGestureRecognizers()
         overrideUserInterfaceStyle = .light
+
+        if persistHistory && (stateController?.convValues.historyEnabled ?? true) {
+            calculationHistory = HistoryPersistence.load(identifier: historyFileIdentifier)
+        }
+        historyPersistedOnLastSync = persistHistory
     }
 
     func requestReviewAfterCalculation() {
@@ -186,9 +199,17 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
 
         let flag = ((stateController?.convValues.clearLocalHistory ?? 0) & historyFlagReadMask) >> historyFlagShift
         if flag == 1 {
+            // Settings deletes the saved files itself; this drops the in-memory copy
             calculationHistory = []
             stateController?.convValues.clearLocalHistory &= historyFlagClearMask
         }
+
+        // Saving was turned on in Settings since this tab last looked: write out the
+        // history recorded while it was off. (Turning it off deletes the files in Settings.)
+        if persistHistory && !historyPersistedOnLastSync && !calculationHistory.isEmpty {
+            HistoryPersistence.save(calculationHistory, identifier: historyFileIdentifier)
+        }
+        historyPersistedOnLastSync = persistHistory
 
         setupCalculatorTextColour(
             state: stateController?.convValues.setCalculatorTextColour ?? false,
@@ -487,7 +508,12 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
     func appendToHistory(_ entry: CalculationData) {
         guard stateController?.convValues.historyEnabled ?? true else { return }
         calculationHistory.insert(entry, at: 0)
+        if persistHistory {
+            HistoryPersistence.save(calculationHistory, identifier: historyFileIdentifier)
+        }
     }
+
+    private var persistHistory: Bool { stateController?.convValues.persistHistory ?? true }
 
     // MARK: UI helpers
 

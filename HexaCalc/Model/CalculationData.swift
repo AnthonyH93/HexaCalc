@@ -8,12 +8,15 @@
 
 import Foundation
 
-struct CalculationData {
+struct CalculationData: Codable {
     let leftValue: String
     let rightValue: String
     let operation: Operation
     let result: String
     let isUnaryOperation: Bool
+    // When the calculation was completed; groups the history view by day. Defaulted so
+    // call sites don't have to pass it.
+    var timestamp: Date = Date()
     
     func generateEquation() -> String {
         // Base case

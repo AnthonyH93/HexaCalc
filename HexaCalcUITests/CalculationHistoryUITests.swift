@@ -410,4 +410,89 @@ class CalculationHistoryUITests: XCTestCase {
         assertHistoryContains(app, "√ 9 = 3")
         app.buttons["close"].tap()
     }
+
+    // MARK: Saved history
+
+    // Launches with history saving on (UITestHelper pins it off for every other test)
+    // and clears anything saved by an earlier run
+    private func launchWithSavedHistory(_ app: XCUIApplication) {
+        app.launchArguments += ["-PersistCalculationHistory", "YES"]
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Settings"].tap()
+        let historySw = app.switches["Calculation History"]
+        if (historySw.value as? String) == "0" { historySw.tap() }
+        clearAllHistory(app)
+    }
+
+    private func clearAllHistory(_ app: XCUIApplication) {
+        app.tabBars["Tab Bar"].buttons["Settings"].tap()
+        let clearHistoryRow = app.tables.staticTexts["Clear History"]
+        XCTAssert(clearHistoryRow.waitForExistence(timeout: 3))
+        clearHistoryRow.tap()
+        // Wait for the confirmation alert to dismiss itself
+        XCTAssert(app.alerts["History Cleared"].waitForNonExistence(timeout: 4))
+    }
+
+    func testHistoryIsKeptAfterRelaunch() throws {
+        let app = XCUIApplication()
+        launchWithSavedHistory(app)
+        app.tabBars["Tab Bar"].buttons["Hexadecimal"].tap()
+        UITestHelper.clear(app: app)
+
+        app.buttons["A"].tap()
+        UITestHelper.add(app: app)
+        app.buttons["B"].tap()
+        UITestHelper.equals(app: app)
+        XCTAssert(UITestHelper.assertResult(app: app, expected: "15", calculator: 0))
+
+        app.terminate()
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Hexadecimal"].tap()
+
+        openHistory(app)
+        assertHistoryContains(app, "A + B = 15")
+        XCTAssert(app.tables.staticTexts["Today"].exists, "Expected entries grouped under a \"Today\" header")
+        app.buttons["close"].tap()
+
+        // Clear History deletes the saved copy too
+        clearAllHistory(app)
+        app.terminate()
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Hexadecimal"].tap()
+        openHistory(app)
+        XCTAssertEqual(app.tables.cells.count, 0)
+    }
+
+    func testTurningOffSavedHistoryDeletesSavedEntries() throws {
+        let app = XCUIApplication()
+        launchWithSavedHistory(app)
+        app.tabBars["Tab Bar"].buttons["Decimal"].tap()
+        UITestHelper.clear(app: app)
+
+        app.buttons["2"].tap()
+        UITestHelper.add(app: app)
+        app.buttons["3"].tap()
+        UITestHelper.equals(app: app)
+        XCTAssert(UITestHelper.assertResult(app: app, expected: "5", calculator: 2))
+
+        // Turning saving off deletes what's on disk but keeps this launch's history
+        app.tabBars["Tab Bar"].buttons["Settings"].tap()
+        let persistSw = app.switches["Save History Between Launches"]
+        XCTAssert(persistSw.waitForExistence(timeout: 2))
+        XCTAssertEqual(persistSw.value as? String, "1")
+        persistSw.tap()
+        XCTAssertEqual(persistSw.value as? String, "0")
+
+        app.tabBars["Tab Bar"].buttons["Decimal"].tap()
+        openHistory(app)
+        assertHistoryContains(app, "2 + 3 = 5")
+        app.buttons["close"].tap()
+
+        // The launch argument turns saving back on for the relaunch, but nothing was kept
+        app.terminate()
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Decimal"].tap()
+        openHistory(app)
+        XCTAssertEqual(app.tables.cells.count, 0)
+    }
 }

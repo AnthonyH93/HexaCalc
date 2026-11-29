@@ -22,7 +22,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                           "About the app",
                           "Support",
                           "Privacy" ]
-    let rowsPerSection = [4, 2, 3, 3, 4, 3, 1]
+    let rowsPerSection = [4, 2, 3, 4, 4, 3, 1]
     
     let supportURLs = [ "https://anthony55hopkins.wixsite.com/hexacalc/privacy-policy",
                         "https://anthony55hopkins.wixsite.com/hexacalc/terms-conditions" ]
@@ -52,6 +52,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "BinarySwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "DecimalSwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "HistorySwitch")
+        table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "PersistHistorySwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "TelemetrySwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "LiquidGlassSwitch")
         table.register(SelectionSummaryTableViewCell.self, forCellReuseIdentifier: "ColourSelection")
@@ -159,7 +160,12 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
     // Setup section footers
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if section == 3 && !preferences.historyEnabled {
-            return "Enable Calculation History to configure the button appearance."
+            return "Enable Calculation History to change these settings."
+        }
+        if section == 3 {
+            return (stateController?.convValues.persistHistory ?? true)
+                ? "History is saved on this device and kept between launches."
+                : "History is cleared when HexaCalc is closed."
         }
         if section == 6 {
             return "Analytics are completely anonymous and contain no personal or identifiable information. They help prioritize future improvements. You can opt out at any time."
@@ -270,10 +276,20 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                 cell.alpha = preferences.historyEnabled ? 1.0 : 0.4
                 return cell
             }
-            // Clear local history
+            // Keep history between launches toggle
+            else if indexPath.row == 2 {
+                let cell = self.tableView.dequeueReusableCell(withIdentifier: "PersistHistorySwitch", for: indexPath) as! SwitchTableViewCell
+                cell.configure(isOn: stateController?.convValues.persistHistory ?? true, colour: self.preferences.colour)
+                cell.textLabel?.text = "Save History Between Launches"
+                cell.cellSwitch.addTarget(self, action: #selector(self.persistHistorySwitchPressed), for: .touchUpInside)
+                cell.isUserInteractionEnabled = preferences.historyEnabled
+                cell.alpha = preferences.historyEnabled ? 1.0 : 0.4
+                return cell
+            }
+            // Clear all history (this launch and saved)
             else {
                 let cell = self.tableView.dequeueReusableCell(withIdentifier: "ClearHistory", for: indexPath) as! TextTableViewCell
-                cell.textLabel?.text = "Clear Local History"
+                cell.textLabel?.text = "Clear History"
                 cell.textLabel?.textColor = preferences.historyEnabled ? preferences.colour : .systemGray
                 cell.isUserInteractionEnabled = preferences.historyEnabled
                 cell.alpha = preferences.historyEnabled ? 1.0 : 0.4
@@ -399,13 +415,15 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                     navigationController?.pushViewController(destinationViewController, animated: true)
                 }
             }
-            // Clear local history
-            else if indexPath.row == 2 {
-                // Set the flag to 7 (111 in binary)
+            // Clear all history
+            else if indexPath.row == 3 {
+                // Set the flag to 7 (111 in binary) so each calculator drops its in-memory
+                // history, and delete what's saved on disk
                 stateController?.convValues.clearLocalHistory = 7
+                HistoryPersistence.clearAll()
 
                 // Tell the user that the history was cleared
-                let alert = UIAlertController(title: "Local History Cleared", message: "The local calculation history for all calculators has been cleared.", preferredStyle: .alert)
+                let alert = UIAlertController(title: "History Cleared", message: "The calculation history for all calculators has been cleared.", preferredStyle: .alert)
 
                 present(alert, animated: true) {
                     tableView.deselectRow(at: indexPath, animated: true)
@@ -555,6 +573,25 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         )
     }
     
+    @IBAction func persistHistorySwitchPressed(_ sender: UISwitch) {
+        stateController?.convValues.persistHistory = sender.isOn
+        DataPersistence.savePersistHistory(sender.isOn)
+        // Turning saving off deletes what's on disk; this launch's history stays in memory.
+        // Turning it on is picked up by each calculator tab when it next appears.
+        if !sender.isOn {
+            HistoryPersistence.clearAll()
+        }
+        self.tableView.reloadSections([3], with: .none)
+
+        telemetryManager.sendSettingsSignal(
+            section: TelemetrySettingsSection.History,
+            action: TelemetrySettingsAction.PersistHistory,
+            parameters: [
+                "switchState": "\(sender.isOn)"
+            ]
+        )
+    }
+
     @IBAction func historySwitchPressed(_ sender: UISwitch) {
         let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
                                               hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
@@ -566,6 +603,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         stateController?.convValues.historyEnabled = sender.isOn
         if !sender.isOn {
             stateController?.convValues.clearLocalHistory = 7
+            HistoryPersistence.clearAll()
         }
         self.preferences = userPreferences
         self.tableView.reloadSections([3], with: .none)

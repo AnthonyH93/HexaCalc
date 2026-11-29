@@ -61,6 +61,7 @@ class BinaryViewController: CalculatorViewController {
     override var historyFlagReadMask: Int32 { 2 }
     override var historyFlagShift: Int32 { 1 }
     override var historyFlagClearMask: Int32 { 5 }
+    override var historyFileIdentifier: String { "binary" }
 
     override func deleteLastDigit() {
         deletePressed(DELBtn)
