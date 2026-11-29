@@ -189,11 +189,11 @@ class SettingsHexaCalcUITests: XCTestCase {
 
         // Clear history from Settings
         tabBar.buttons["Settings"].tap()
-        let clearHistoryRow = app.tables.staticTexts["Clear History"]
+        let clearHistoryRow = app.tables.staticTexts["Clear All History"]
         XCTAssert(clearHistoryRow.waitForExistence(timeout: 3))
         clearHistoryRow.tap()
         // The confirmation alert blocks taps until it dismisses itself
-        XCTAssert(app.alerts["History Cleared"].waitForNonExistence(timeout: 4))
+        XCTAssert(app.alerts["All History Cleared"].waitForNonExistence(timeout: 4))
 
         // Navigate to Hexadecimal and confirm history is now empty
         tabBar.buttons["Hexadecimal"].tap()

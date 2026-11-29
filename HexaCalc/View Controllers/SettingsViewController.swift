@@ -22,7 +22,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                           "About the app",
                           "Support",
                           "Privacy" ]
-    let rowsPerSection = [4, 2, 3, 4, 4, 3, 1]
+    let rowsPerSection = [4, 2, 3, 5, 4, 3, 1]
     
     let supportURLs = [ "https://anthony55hopkins.wixsite.com/hexacalc/privacy-policy",
                         "https://anthony55hopkins.wixsite.com/hexacalc/terms-conditions" ]
@@ -46,6 +46,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         table.register(TextTableViewCell.self, forCellReuseIdentifier: "PrivacyPolicy")
         table.register(TextTableViewCell.self, forCellReuseIdentifier: "TermsAndConditions")
         table.register(TextTableViewCell.self, forCellReuseIdentifier: "EmailFeedback")
+        table.register(TextTableViewCell.self, forCellReuseIdentifier: "ClearSessionHistory")
         table.register(TextTableViewCell.self, forCellReuseIdentifier: "ClearHistory")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "SetCalculatorColourSwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "HexadecimalSwitch")
@@ -286,10 +287,19 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                 cell.alpha = preferences.historyEnabled ? 1.0 : 0.4
                 return cell
             }
+            // Clear only what was calculated since this launch
+            else if indexPath.row == 3 {
+                let cell = self.tableView.dequeueReusableCell(withIdentifier: "ClearSessionHistory", for: indexPath) as! TextTableViewCell
+                cell.textLabel?.text = "Clear Session History"
+                cell.textLabel?.textColor = preferences.historyEnabled ? preferences.colour : .systemGray
+                cell.isUserInteractionEnabled = preferences.historyEnabled
+                cell.alpha = preferences.historyEnabled ? 1.0 : 0.4
+                return cell
+            }
             // Clear all history (this launch and saved)
             else {
                 let cell = self.tableView.dequeueReusableCell(withIdentifier: "ClearHistory", for: indexPath) as! TextTableViewCell
-                cell.textLabel?.text = "Clear History"
+                cell.textLabel?.text = "Clear All History"
                 cell.textLabel?.textColor = preferences.historyEnabled ? preferences.colour : .systemGray
                 cell.isUserInteractionEnabled = preferences.historyEnabled
                 cell.alpha = preferences.historyEnabled ? 1.0 : 0.4
@@ -415,24 +425,28 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                     navigationController?.pushViewController(destinationViewController, animated: true)
                 }
             }
-            // Clear all history
+            // Clear session history
             else if indexPath.row == 3 {
+                // Set the flag to 7 (111 in binary); each calculator drops the entries it
+                // recorded since launch and re-saves what's left
+                stateController?.convValues.clearSessionHistory = 7
+                showHistoryClearedAlert(title: "Session History Cleared",
+                                        message: "Calculations from this session have been cleared. History from earlier sessions is kept.",
+                                        at: indexPath)
+                telemetryManager.sendSettingsSignal(
+                    section: TelemetrySettingsSection.History,
+                    action: TelemetrySettingsAction.ClearSessionHistory
+                )
+            }
+            // Clear all history
+            else if indexPath.row == 4 {
                 // Set the flag to 7 (111 in binary) so each calculator drops its in-memory
                 // history, and delete what's saved on disk
                 stateController?.convValues.clearLocalHistory = 7
                 HistoryPersistence.clearAll()
-
-                // Tell the user that the history was cleared
-                let alert = UIAlertController(title: "History Cleared", message: "The calculation history for all calculators has been cleared.", preferredStyle: .alert)
-
-                present(alert, animated: true) {
-                    tableView.deselectRow(at: indexPath, animated: true)
-                }
-
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    alert.dismiss(animated: true, completion: nil)
-                }
-
+                showHistoryClearedAlert(title: "All History Cleared",
+                                        message: "The calculation history for all calculators has been cleared.",
+                                        at: indexPath)
                 telemetryManager.sendSettingsSignal(
                     section: TelemetrySettingsSection.History,
                     action: TelemetrySettingsAction.ClearHistory
@@ -573,6 +587,16 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         )
     }
     
+    private func showHistoryClearedAlert(title: String, message: String, at indexPath: IndexPath) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        present(alert, animated: true) {
+            self.tableView.deselectRow(at: indexPath, animated: true)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            alert.dismiss(animated: true, completion: nil)
+        }
+    }
+
     @IBAction func persistHistorySwitchPressed(_ sender: UISwitch) {
         stateController?.convValues.persistHistory = sender.isOn
         DataPersistence.savePersistHistory(sender.isOn)

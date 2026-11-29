@@ -116,6 +116,7 @@ enum TelemetrySettingsAction: String {
     // Calculation history actions
     case History = "historyButtonViewChanged"
     case ClearHistory = "clearLocalHistory"
+    case ClearSessionHistory = "clearSessionHistory"
     case HistoryEnabled = "historyEnabledSwitchPressed"
     case PersistHistory = "persistHistorySwitchPressed"
     // About the app actions

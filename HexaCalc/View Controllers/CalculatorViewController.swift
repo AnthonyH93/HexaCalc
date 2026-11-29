@@ -38,6 +38,9 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
     // The persistHistory setting as of the last time this tab synced its history with disk,
     // so turning saving back on writes out what was recorded while it was off
     private var historyPersistedOnLastSync = false
+    // How many entries at the end of calculationHistory (it's newest first) came from
+    // earlier launches; everything before them was recorded this session
+    private var previousLaunchesEntryCount = 0
     var operationStack: [(leftValue: String, operation: Operation)] = []
     let telemetryManager = TelemetryManager.sharedTelemetryManager
 
@@ -134,6 +137,7 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         if persistHistory && (stateController?.convValues.historyEnabled ?? true) {
             calculationHistory = HistoryPersistence.load(identifier: historyFileIdentifier)
         }
+        previousLaunchesEntryCount = calculationHistory.count
         historyPersistedOnLastSync = persistHistory
     }
 
@@ -201,7 +205,21 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         if flag == 1 {
             // Settings deletes the saved files itself; this drops the in-memory copy
             calculationHistory = []
+            previousLaunchesEntryCount = 0
             stateController?.convValues.clearLocalHistory &= historyFlagClearMask
+        }
+
+        // Clear Session History: keep only what was loaded from earlier launches
+        let sessionFlag = ((stateController?.convValues.clearSessionHistory ?? 0) & historyFlagReadMask) >> historyFlagShift
+        if sessionFlag == 1 {
+            let sessionEntryCount = max(0, calculationHistory.count - previousLaunchesEntryCount)
+            if sessionEntryCount > 0 {
+                calculationHistory.removeFirst(sessionEntryCount)
+                if persistHistory {
+                    HistoryPersistence.save(calculationHistory, identifier: historyFileIdentifier)
+                }
+            }
+            stateController?.convValues.clearSessionHistory &= historyFlagClearMask
         }
 
         // Saving was turned on in Settings since this tab last looked: write out the
