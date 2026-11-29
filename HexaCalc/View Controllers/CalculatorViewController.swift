@@ -122,6 +122,12 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         )
         setupOutputLabelGestureRecognizers()
         overrideUserInterfaceStyle = .light
+
+        #if DEBUG
+        if let seededHistory = ScreenshotMode.seededHistory(for: telemetryTab) {
+            calculationHistory = seededHistory
+        }
+        #endif
     }
 
     func requestReviewAfterCalculation() {
@@ -273,8 +279,14 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
             preferredStyle: .alert
         )
         present(alert, animated: true, completion: nil)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            alert.dismiss(animated: true, completion: nil)
+        var dismissesItself = true
+        #if DEBUG
+        dismissesItself = !ScreenshotMode.keepsTransientAlerts
+        #endif
+        if dismissesItself {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                alert.dismiss(animated: true, completion: nil)
+            }
         }
         telemetryManager.sendCalculatorSignal(tab: telemetryTab, action: TelemetryCalculatorAction.Copy)
     }

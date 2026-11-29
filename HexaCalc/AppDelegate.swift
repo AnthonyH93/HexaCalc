@@ -14,7 +14,12 @@ import TelemetryDeck
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        
+
+        #if DEBUG
+        // App Store screenshot UI tests: write the requested preferences before anything reads them
+        ScreenshotMode.prepareLaunch()
+        #endif
+
         // Initialize TelemetryDeck
         let telemetryEnabled = DataPersistence.loadPreferences()?.telemetryEnabled ?? true
 
