@@ -20,7 +20,9 @@ extension HistoryButtonHost where Self: UIViewController {
 
 
     func presentHistory(calculationHistory: [CalculationData]) {
-        guard let historyVC = storyboard?.instantiateViewController(withIdentifier: "CalculationHistoryViewController") as? CalculationHistoryViewController else { return }
+        // The Octal tab is built in code, so it has no storyboard of its own
+        let storyboard = self.storyboard ?? UIStoryboard(name: "Main", bundle: nil)
+        guard let historyVC = storyboard.instantiateViewController(withIdentifier: "CalculationHistoryViewController") as? CalculationHistoryViewController else { return }
         historyVC.calculationHistory = calculationHistory
         let nav = UINavigationController(rootViewController: historyVC)
         present(nav, animated: true)

@@ -74,6 +74,7 @@ enum TelemetryTab: String {
     case Hexadecimal = "Hexadecimal"
     case Binary = "Binary"
     case Decimal = "Decimal"
+    case Octal = "Octal"
     case Settings = "Settings"
     case History = "History"
 }
@@ -105,6 +106,7 @@ enum TelemetrySettingsAction: String {
     case Hexadecimal = "hexadecimalSwitchPressed"
     case Binary = "binarySwitchPressed"
     case Decimal = "decimalSwitchPressed"
+    case Octal = "octalSwitchPressed"
     case DefaultTab = "defaultSelectedTabChanged"
     // Gestures actions
     case Copy = "copyActionChanged"

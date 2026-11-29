@@ -50,12 +50,12 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         fatalError("Subclass must override telemetryTab")
     }
 
-    // Bit mask to read from clearLocalHistory (1 = decimal, 2 = binary, 4 = hex)
+    // Bit mask to read from clearLocalHistory (1 = decimal, 2 = binary, 4 = hex, 8 = octal)
     var historyFlagReadMask: Int32 {
         fatalError("Subclass must override historyFlagReadMask")
     }
 
-    // Right-shift to apply after masking (bit 0 → 0, bit 1 → 1, bit 2 → 2)
+    // Right-shift to apply after masking (bit 0 → 0, bit 1 → 1, bit 2 → 2, bit 3 → 3)
     var historyFlagShift: Int32 {
         fatalError("Subclass must override historyFlagShift")
     }
@@ -287,7 +287,9 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
     }
 
     @objc func historyButtonTapped() {
-        guard let historyVC = storyboard?.instantiateViewController(withIdentifier: "CalculationHistoryViewController") as? CalculationHistoryViewController else { return }
+        // The Octal tab is built in code, so it has no storyboard of its own
+        let storyboard = self.storyboard ?? UIStoryboard(name: "Main", bundle: nil)
+        guard let historyVC = storyboard.instantiateViewController(withIdentifier: "CalculationHistoryViewController") as? CalculationHistoryViewController else { return }
         historyVC.calculationHistory = calculationHistory
         let nav = UINavigationController(rootViewController: historyVC)
         present(nav, animated: true)

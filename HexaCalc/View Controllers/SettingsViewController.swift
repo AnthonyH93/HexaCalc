@@ -22,7 +22,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                           "About the app",
                           "Support",
                           "Privacy" ]
-    let rowsPerSection = [4, 2, 3, 5, 4, 3, 1]
+    let rowsPerSection = [5, 2, 3, 5, 4, 3, 1]
     
     let supportURLs = [ "https://anthony55hopkins.wixsite.com/hexacalc/privacy-policy",
                         "https://anthony55hopkins.wixsite.com/hexacalc/terms-conditions" ]
@@ -52,6 +52,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "HexadecimalSwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "BinarySwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "DecimalSwitch")
+        table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "OctalSwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "HistorySwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "PersistHistorySwitch")
         table.register(SwitchTableViewCell.nib(), forCellReuseIdentifier: "TelemetrySwitch")
@@ -204,6 +205,14 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
                 cell.configure(isOn: preferences.decTabState, colour: self.preferences.colour)
                 cell.textLabel?.text = "Decimal"
                 cell.self.cellSwitch.addTarget(self, action: #selector(self.decimalSwitchPressed), for: .touchUpInside)
+                return cell
+            }
+            // Octal
+            else if indexPath.row == 3 {
+                let cell = self.tableView.dequeueReusableCell(withIdentifier: "OctalSwitch", for: indexPath) as! SwitchTableViewCell
+                cell.configure(isOn: preferences.octTabState, colour: self.preferences.colour)
+                cell.textLabel?.text = "Octal"
+                cell.cellSwitch.addTarget(self, action: #selector(self.octalSwitchPressed), for: .touchUpInside)
                 return cell
             }
             // Default tab
@@ -366,10 +375,12 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
     // method to run when table view cell is tapped
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         // Override default selected tab
-        if indexPath.section == 0 && indexPath.row == 3 {
+        if indexPath.section == 0 && indexPath.row == 4 {
             // Navigate to Override default selected tab view
             if let _ = tableView.cellForRow(at: indexPath), let destinationViewController = navigationController?.storyboard?.instantiateViewController(withIdentifier: SettingsSelectionViewController.identifier) as? SettingsSelectionViewController {
-                destinationViewController.selectionList = ["Hexadecimal", "Binary", "Decimal", "Off"]
+                // "Off" was saved as 3 before Octal existed, so Octal is saved as 4
+                destinationViewController.selectionList = ["Hexadecimal", "Binary", "Decimal", "Octal", "Off"]
+                destinationViewController.rowValues = [0, 1, 2, 4, 3]
                 destinationViewController.preferences = self.preferences
                 destinationViewController.selectedIndex = Int(self.preferences.defaultTabIndex)
                 destinationViewController.selectionType = SelectionType.defaultTabIndex
@@ -427,9 +438,9 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
             }
             // Clear session history
             else if indexPath.row == 3 {
-                // Set the flag to 7 (111 in binary); each calculator drops the entries it
+                // Set the flag to 15 (1111 in binary); each calculator drops the entries it
                 // recorded since launch and re-saves what's left
-                stateController?.convValues.clearSessionHistory = 7
+                stateController?.convValues.clearSessionHistory = 15
                 showHistoryClearedAlert(title: "Session History Cleared",
                                         message: "Calculations from this session have been cleared. History from earlier sessions is kept.",
                                         at: indexPath)
@@ -440,9 +451,9 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
             }
             // Clear all history
             else if indexPath.row == 4 {
-                // Set the flag to 7 (111 in binary) so each calculator drops its in-memory
+                // Set the flag to 15 (1111 in binary) so each calculator drops its in-memory
                 // history, and delete what's saved on disk
-                stateController?.convValues.clearLocalHistory = 7
+                stateController?.convValues.clearLocalHistory = 15
                 HistoryPersistence.clearAll()
                 showHistoryClearedAlert(title: "All History Cleared",
                                         message: "The calculation history for all calculators has been cleared.",
@@ -508,7 +519,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
     
     @IBAction func hexadecimalSwitchPressed(_ sender: UISwitch) {
         let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
-                                              hexTabState: sender.isOn, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                              hexTabState: sender.isOn, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                               setCalculatorTextColour: preferences.setCalculatorTextColour,
                                               copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -528,7 +539,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
     
     @IBAction func binarySwitchPressed(_ sender: UISwitch) {
         let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
-                                              hexTabState: preferences.hexTabState, binTabState: sender.isOn, decTabState: preferences.decTabState,
+                                              hexTabState: preferences.hexTabState, binTabState: sender.isOn, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                               setCalculatorTextColour: preferences.setCalculatorTextColour,
                                               copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -546,9 +557,29 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         )
     }
 
+    @IBAction func octalSwitchPressed(_ sender: UISwitch) {
+        let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
+                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: sender.isOn,
+                                              setCalculatorTextColour: preferences.setCalculatorTextColour,
+                                              copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
+                                              historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
+                                              historyEnabled: preferences.historyEnabled, telemetryEnabled: preferences.telemetryEnabled, liquidGlassButtons: preferences.liquidGlassButtons)
+        DataPersistence.savePreferences(userPreferences: userPreferences)
+        (tabBarController as? HexaCalcTabBarController)?.setTab(HexaCalcTabBarController.octalTabIndex, enabled: sender.isOn)
+        self.preferences = userPreferences
+
+        telemetryManager.sendSettingsSignal(
+            section: TelemetrySettingsSection.TabBar,
+            action: TelemetrySettingsAction.Octal,
+            parameters: [
+                "switchState": "\(sender.isOn)"
+            ]
+        )
+    }
+
     @IBAction func decimalSwitchPressed(_ sender: UISwitch) {
         let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
-                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: sender.isOn,
+                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: sender.isOn, octTabState: preferences.octTabState,
                                               setCalculatorTextColour: preferences.setCalculatorTextColour,
                                               copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -569,7 +600,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
     // Function to toggle the optional setting of the calculator text colour
     @IBAction func setCalculatorTextColourSwitchPressed(_ sender: UISwitch) {
         let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
-                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                               setCalculatorTextColour: sender.isOn,
                                               copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -618,7 +649,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
 
     @IBAction func historySwitchPressed(_ sender: UISwitch) {
         let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
-                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                               setCalculatorTextColour: preferences.setCalculatorTextColour,
                                               copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -626,7 +657,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
         DataPersistence.savePreferences(userPreferences: userPreferences)
         stateController?.convValues.historyEnabled = sender.isOn
         if !sender.isOn {
-            stateController?.convValues.clearLocalHistory = 7
+            stateController?.convValues.clearLocalHistory = 15
             HistoryPersistence.clearAll()
         }
         self.preferences = userPreferences
@@ -643,7 +674,7 @@ class SettingsViewController: UIViewController, UITableViewDelegate, UITableView
 
     @IBAction func liquidGlassSwitchPressed(_ sender: UISwitch) {
         let userPreferences = UserPreferences(colour: preferences.colour, colourNum: (stateController?.convValues.colourNum)!,
-                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                              hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                               setCalculatorTextColour: preferences.setCalculatorTextColour,
                                               copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                               historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,

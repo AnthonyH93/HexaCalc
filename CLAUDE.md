@@ -28,7 +28,9 @@ xcodebuild -scheme HexaCalc -project HexaCalc.xcodeproj test -only-testing HexaC
 
 ## Architecture
 
-HexaCalc is a UIKit tab-bar calculator app for decimal, hexadecimal, and binary arithmetic. The four tabs are: Hexadecimal, Binary, Decimal, Settings.
+HexaCalc is a UIKit tab-bar calculator app for decimal, hexadecimal, binary, and octal arithmetic. The tabs are: Hexadecimal, Binary, Decimal, Octal, Settings.
+
+The Octal tab is off by default (`UserPreferences.octTabState`, which decodes to `false` for upgraders). Unlike the other calculators it isn't in `Main.storyboard`: `OctalViewController` builds its view in code, and `HexaCalcTabBarController.viewDidLoad` inserts it at index 3 (`octalTabIndex`). It has no `octVal`; it reads `hexVal` and writes all three shared strings. The saved `defaultTabIndex` keeps `3 = Off` from before Octal existed, so Octal is saved as `4` and mapped to its tab index (`defaultTabToTabIndex`, and `rowValues` in `SettingsSelectionViewController`).
 
 ### State sharing between tabs
 
@@ -39,7 +41,7 @@ HexaCalc is a UIKit tab-bar calculator app for decimal, hexadecimal, and binary 
 - `largerThan64Bits` — overflow flag used by all three calculator tabs
 - `colour`, `setCalculatorTextColour`, `copyActionIndex`, `pasteActionIndex`, `historyButtonViewIndex`, `defaultTabIndex`, `clearLocalHistory`
 
-`clearLocalHistory` is a 3-bit flag (bit 0 = decimal, bit 1 = binary, bit 2 = hex). Each calculator VC checks its bit in `viewWillAppear` and clears its local `calculationHistory` array if set.
+`clearLocalHistory` is a 4-bit flag (bit 0 = decimal, bit 1 = binary, bit 2 = hex, bit 3 = octal). Each VC's `historyFlagClearMask` is "every other bit", so adding a calculator means updating all of them. Each calculator VC checks its bit in `viewWillAppear` and clears its local `calculationHistory` array if set.
 
 ### Calculator base class
 
@@ -66,7 +68,7 @@ Each calculator VC maintains a local `calculationHistory: [CalculationData]` arr
 
 ### UI tests
 
-All UI tests are in `HexaCalcUITests/`. `UITestHelper` contains static helpers for tapping operator buttons by name. Key accessibility identifiers used in tests: `"Hexadecimal Output Label"`, `"Binary Output Label"`, `"Decimal Output Label"`, `"History Button"`. Tests that disable tabs must re-enable them in `tearDownWithError` (not `tearDown`).
+All UI tests are in `HexaCalcUITests/`. `UITestHelper` contains static helpers for tapping operator buttons by name. Key accessibility identifiers used in tests: `"Hexadecimal Output Label"`, `"Binary Output Label"`, `"Decimal Output Label"`, `"Octal Output Label"`, `"History Button"`. Tests that disable tabs must re-enable them in `tearDownWithError` (not `tearDown`). Tests that turn the Octal tab on must turn it back off there.
 
 Launch the app with `UITestHelper.launch(app)`, never `app.launch()` directly. It adds launch arguments that override `UserDefaults` keys for that launch (`UITestHelper.resetLaunchArguments`):
 - `-WordSizeBits 64` — a test that changes the Hex/Binary word size (or fails before cleaning up) can't leave later tests running at 8/16/32 bits

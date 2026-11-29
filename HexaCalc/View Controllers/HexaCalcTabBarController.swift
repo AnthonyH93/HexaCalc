@@ -10,9 +10,15 @@ import UIKit
 
 class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
 
-    // All VCs in storyboard order: Hex=0, Binary=1, Decimal=2, Settings=3
+    // All VCs in tab order: Hex=0, Binary=1, Decimal=2, Octal=3, Settings=4. Octal isn't in
+    // the storyboard; it's built in code and inserted in viewDidLoad.
     private var allViewControllers: [UIViewController] = []
-    private var enabledStates: [Bool] = [true, true, true, true]
+    private var enabledStates: [Bool] = [true, true, true, true, true]
+    static let octalTabIndex = 3
+
+    // Saved defaultTabIndex → tab index. 3 already meant "Off" in saved preferences
+    // before Octal existed, so Octal is saved as 4.
+    private static let defaultTabToTabIndex: [Int32: Int] = [0: 0, 1: 1, 2: 2, 4: 3]
     var stateController: StateController?
 
     func setState(state: StateController) {
@@ -26,13 +32,25 @@ class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
             traitOverrides.horizontalSizeClass = .compact
         }
 
-        // Capture the full VC list before any tabs are removed
-        allViewControllers = viewControllers ?? []
+        // Capture the full VC list before any tabs are removed, with Octal inserted
+        // before Settings
+        var tabs = viewControllers ?? []
+        let octal = OctalViewController()
+        if let stateController = stateController {
+            octal.setState(state: stateController)
+        }
+        tabs.insert(octal, at: min(Self.octalTabIndex, tabs.count))
+        allViewControllers = tabs
+        viewControllers = tabs
 
         stateController?.convValues.wordSize = DataPersistence.loadWordSize()
         stateController?.convValues.persistHistory = DataPersistence.loadPersistHistory()
 
-        guard let savedPreferences = DataPersistence.loadPreferences() else { return }
+        guard let savedPreferences = DataPersistence.loadPreferences() else {
+            // First launch: Octal starts off, like the saved default
+            setTab(Self.octalTabIndex, enabled: false)
+            return
+        }
 
         // Populate shared state so all child VCs have it when their viewDidLoad runs
         stateController?.convValues.setCalculatorTextColour = savedPreferences.setCalculatorTextColour
@@ -52,11 +70,12 @@ class HexaCalcTabBarController: UITabBarController, StateControllerProtocol {
         if !savedPreferences.hexTabState { setTab(0, enabled: false) }
         if !savedPreferences.binTabState { setTab(1, enabled: false) }
         if !savedPreferences.decTabState { setTab(2, enabled: false) }
+        if !savedPreferences.octTabState { setTab(Self.octalTabIndex, enabled: false) }
 
         // Honor the user's default tab preference
-        let defaultIndex = Int(savedPreferences.defaultTabIndex)
-        if defaultIndex < allViewControllers.count, defaultIndex != 3 {
-            let targetVC = allViewControllers[defaultIndex]
+        if let tabIndex = Self.defaultTabToTabIndex[savedPreferences.defaultTabIndex],
+           tabIndex < allViewControllers.count {
+            let targetVC = allViewControllers[tabIndex]
             if let newIndex = viewControllers?.firstIndex(of: targetVC) {
                 selectedIndex = newIndex
             }

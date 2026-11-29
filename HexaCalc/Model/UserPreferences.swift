@@ -20,7 +20,7 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
     //MARK: Initialization
     
     //Prepares and instance of a class for use
-    init(colour: UIColor, colourNum: Int64, hexTabState: Bool, binTabState: Bool, decTabState: Bool, setCalculatorTextColour: Bool, copyActionIndex: Int32, pasteActionIndex: Int32,
+    init(colour: UIColor, colourNum: Int64, hexTabState: Bool, binTabState: Bool, decTabState: Bool, octTabState: Bool, setCalculatorTextColour: Bool, copyActionIndex: Int32, pasteActionIndex: Int32,
          historyButtonViewIndex: Int32, defaultTabIndex: Int32, historyEnabled: Bool, telemetryEnabled: Bool, liquidGlassButtons: Bool) {
         //Initialize stored properties.
         self.colour = colour
@@ -28,6 +28,7 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
         self.hexTabState = hexTabState
         self.binTabState = binTabState
         self.decTabState = decTabState
+        self.octTabState = octTabState
         self.setCalculatorTextColour = setCalculatorTextColour
         self.copyActionIndex = copyActionIndex
         self.pasteActionIndex = pasteActionIndex
@@ -45,6 +46,7 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
     var hexTabState: Bool
     var binTabState: Bool
     var decTabState: Bool
+    var octTabState: Bool
     var setCalculatorTextColour: Bool
     var copyActionIndex: Int32
     var pasteActionIndex: Int32
@@ -68,6 +70,7 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
         static let hexTabState = "hexTabState"
         static let binTabState = "binTabState"
         static let decTabState = "decTabState"
+        static let octTabState = "octTabState"
         static let setCalculatorTextColour = "setCalculatorTextColour"
         static let copyActionIndex = "copyActionIndex"
         static let pasteActionIndex = "pasteActionIndex"
@@ -86,6 +89,7 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
         aCoder.encode(hexTabState, forKey: PropertyKey.hexTabState)
         aCoder.encode(binTabState, forKey: PropertyKey.binTabState)
         aCoder.encode(decTabState, forKey: PropertyKey.decTabState)
+        aCoder.encode(octTabState, forKey: PropertyKey.octTabState)
         aCoder.encode(setCalculatorTextColour, forKey: PropertyKey.setCalculatorTextColour)
         aCoder.encode(copyActionIndex, forKey: PropertyKey.copyActionIndex)
         aCoder.encode(pasteActionIndex, forKey: PropertyKey.pasteActionIndex)
@@ -107,6 +111,10 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
         let binTabState = aDecoder.decodeBool(forKey: PropertyKey.binTabState)
         
         let decTabState = aDecoder.decodeBool(forKey: PropertyKey.decTabState)
+
+        // The Octal tab is off unless the user turns it on, including for users upgrading
+        // from a version before it existed (decodeBool returns false for a missing key)
+        let octTabState = aDecoder.decodeBool(forKey: PropertyKey.octTabState)
         
         let setCalculatorTextColour = aDecoder.decodeBool(forKey: PropertyKey.setCalculatorTextColour)
         
@@ -149,6 +157,7 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
             hexTabState: hexTabState,
             binTabState: binTabState,
             decTabState: decTabState,
+            octTabState: octTabState,
             setCalculatorTextColour: setCalculatorTextColour,
             copyActionIndex: copyActionIndex,
             pasteActionIndex: pasteActionIndex,
@@ -167,6 +176,7 @@ class UserPreferences : NSObject, NSCoding, NSSecureCoding {
             hexTabState: true,
             binTabState: true,
             decTabState: true,
+            octTabState: false,
             setCalculatorTextColour: true,
             copyActionIndex: 0,
             pasteActionIndex: 0,

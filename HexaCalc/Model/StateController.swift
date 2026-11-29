@@ -23,9 +23,9 @@ struct convVals{
     var historyButtonViewIndex: Int32 = 0
     var historyEnabled: Bool = true
     var liquidGlassButtons: Bool = false
-    // Acts as a binary flag (1 bit for each calculator)
+    // Acts as a binary flag (1 bit for each calculator: 1 = decimal, 2 = binary, 4 = hex, 8 = octal)
     var clearLocalHistory: Int32 = 0
-    // Same bit layout: drop only the entries recorded since this launch
+    // Same bit layout (including octal): drop only the entries recorded since this launch
     var clearSessionHistory: Int32 = 0
     var defaultTabIndex: Int32 = 3
     // Whether calculation history is saved to disk and restored on the next launch
