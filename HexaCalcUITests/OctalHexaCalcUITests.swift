@@ -196,6 +196,50 @@ class OctalHexaCalcUITests: XCTestCase {
         app.buttons["close"].tap()
     }
 
+    func testOctalHistoryIsSavedBetweenLaunches() throws {
+        let app = XCUIApplication()
+        let tabBar = app.tabBars["Tab Bar"]
+
+        // setUp launched with saving pinned off; relaunch with it on
+        app.terminate()
+        if let i = app.launchArguments.firstIndex(of: "-PersistCalculationHistory") {
+            app.launchArguments.removeSubrange(i...i + 1)
+        }
+        app.launchArguments += ["-PersistCalculationHistory", "YES"]
+        UITestHelper.launch(app)
+
+        tabBar.buttons["Settings"].tap()
+        let historySwitch = app.switches["Calculation History"]
+        if (historySwitch.value as? String) == "0" { historySwitch.tap() }
+        let clearAll = app.tables.staticTexts["Clear All History"]
+        XCTAssert(clearAll.waitForExistence(timeout: 3))
+        clearAll.tap()
+        XCTAssert(app.alerts["All History Cleared"].waitForNonExistence(timeout: 4))
+
+        tabBar.buttons["Octal"].tap()
+        UITestHelper.clear(app: app)
+        type(app, "7")
+        UITestHelper.add(app: app)
+        type(app, "1")
+        UITestHelper.equals(app: app)
+        XCTAssertEqual(octalLabel(app), "10")
+
+        app.terminate()
+        UITestHelper.launch(app)
+        tabBar.buttons["Octal"].tap()
+        app.buttons["History Button"].tap()
+        if !app.staticTexts["Calculation History"].waitForExistence(timeout: 2) {
+            app.buttons["History Button"].tap()
+        }
+        XCTAssert(app.tables.staticTexts["7 + 1 = 10"].waitForExistence(timeout: 3))
+        app.buttons["close"].tap()
+
+        // Leave nothing saved for later runs
+        tabBar.buttons["Settings"].tap()
+        clearAll.tap()
+        XCTAssert(app.alerts["All History Cleared"].waitForNonExistence(timeout: 4))
+    }
+
     func testOctalAsDefaultTab() throws {
         let app = XCUIApplication()
         let tabBar = app.tabBars["Tab Bar"]
