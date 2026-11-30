@@ -279,14 +279,12 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
             preferredStyle: .alert
         )
         present(alert, animated: true, completion: nil)
-        var dismissesItself = true
-        #if DEBUG
-        dismissesItself = !ScreenshotMode.keepsTransientAlerts
-        #endif
-        if dismissesItself {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                alert.dismiss(animated: true, completion: nil)
-            }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            #if DEBUG
+            // App Store screenshot UI tests: keep the alert up until it has been captured
+            if ScreenshotMode.keepsTransientAlerts { return }
+            #endif
+            alert.dismiss(animated: true, completion: nil)
         }
         telemetryManager.sendCalculatorSignal(tab: telemetryTab, action: TelemetryCalculatorAction.Copy)
     }
