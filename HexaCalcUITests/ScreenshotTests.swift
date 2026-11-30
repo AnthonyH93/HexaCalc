@@ -157,6 +157,90 @@ final class ScreenshotTests: XCTestCase {
         capture("settings")
     }
 
+    // MARK: - iPad multitasking (iPadOS 26 windowed apps, next to Safari)
+
+    func testMultitaskingSlideOver() throws {
+        try XCTSkipUnless(isPad, "Multitasking is iPad only")
+        showOverSafari()
+        arrangeWindow("Enter Slide Over")
+        capture("multitasking-slide-over")
+    }
+
+    func testMultitaskingSideBySide() throws {
+        try XCTSkipUnless(isPad, "Multitasking is iPad only")
+        showOverSafari()
+        // "Left and Right" puts the window it's chosen from on the left: tile from HexaCalc first
+        // (Safari only gets window controls once it no longer fills the screen), then from Safari,
+        // so Safari ends up on the left as in the live set
+        arrangeWindow("Left and Right")
+        arrangeWindow("Left and Right", of: Self.safariID)
+        capture("multitasking-side-by-side")
+    }
+
+    private static let hexaCalcID = "com.example.HexaCalc"
+    private static let safariID = "com.apple.mobilesafari"
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private let safari = XCUIApplication(bundleIdentifier: ScreenshotTests.safariID)
+
+    // Leaves Safari full screen with a page loaded and HexaCalc on top of it as a smaller window.
+    // HexaCalc is shrunk before Safari opens: an app launched full screen replaces the full
+    // screen window behind it, so shrinking afterwards would show the Home Screen, not Safari.
+    private func showOverSafari() {
+        // Safari first: opened after HexaCalc, it shows a "◀ HexaCalc" back link in the status
+        // bar. A stable page: apple.com changes daily and shows a region banner outside the US.
+        // (Typing into Safari's address bar is unreliable: it has several "Address" fields and
+        // which one has focus varies.)
+        safari.launch()
+        XCUIDevice.shared.system.open(URL(string: "https://en.wikipedia.org/wiki/Hexadecimal")!)
+        XCTAssertTrue(safari.webViews.firstMatch.waitForExistence(timeout: 15))
+        // An earlier run may have left Safari tiled; it should fill the screen behind HexaCalc
+        if windowControls(Self.safariID).waitForExistence(timeout: 2) {
+            arrangeWindow("Fill", of: Self.safariID)
+        }
+
+        launch()
+        type("5A9B7")
+        // Drag the bottom right resize handle in, so the window no longer fills the screen
+        let handle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.995, dy: 0.995))
+        handle.press(forDuration: 0.5, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.8)))
+        XCTAssertTrue(windowControls().waitForExistence(timeout: 5))
+
+        // HexaCalc launching full screen sometimes sends Safari away, leaving the Home Screen
+        // behind the smaller window. Bring Safari back (full screen), then HexaCalc on top of it.
+        safari.activate()
+        XCTAssertTrue(safari.webViews.firstMatch.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 3)  // let the page finish rendering
+        app.activate()
+        XCTAssertTrue(windowControls().waitForExistence(timeout: 5))
+
+        // Put HexaCalc back to full screen afterwards: iPadOS remembers window arrangements,
+        // and every other scenario expects a full screen window
+        addTeardownBlock { [self] in
+            app.activate()
+            if windowControls().waitForExistence(timeout: 3) {
+                arrangeWindow("Fill")
+            }
+            safari.terminate()
+        }
+    }
+
+    // A window's controls ("•••") only exist while it doesn't fill the screen
+    private func windowControls(_ bundleID: String = ScreenshotTests.hexaCalcID) -> XCUIElement {
+        springboard.buttons["window-controls:\(bundleID)"]
+    }
+
+    // Opens a window's controls and picks an item from the menu behind the green (Zoom) button
+    private func arrangeWindow(_ item: String, of bundleID: String = ScreenshotTests.hexaCalcID) {
+        windowControls(bundleID).tap()
+        let zoom = springboard.buttons["Zoom-button"]
+        XCTAssertTrue(zoom.waitForExistence(timeout: 5))
+        zoom.press(forDuration: 1.2)
+        let menuItem = springboard.buttons[item]
+        XCTAssertTrue(menuItem.waitForExistence(timeout: 5), "No '\(item)' in the window menu")
+        menuItem.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+    }
+
     // MARK: - Helpers
 
     private func launch(colour: Colour = .green,
@@ -167,24 +251,37 @@ final class ScreenshotTests: XCTestCase {
             "-ScreenshotMode", "YES",
             "-ScreenshotColour", String(colour.rawValue),
             "-ScreenshotTextColour", textColour ? "YES" : "NO",
-            "-ScreenshotHistoryButton", String(historyButton.rawValue),
-            "-ScreenshotTab", "0",
-            // Same overrides as UITestHelper.resetLaunchArguments
-            "-WordSizeBits", "64",
-            "-ReviewWorthyActionCount", "0"
+            "-ScreenshotHistoryButton", String(historyButton.rawValue)
         ]
         if let history {
             app.launchArguments += ["-ScreenshotHistory", history]
         }
-        app.launch()
+        // Adds the word size and review prompt overrides (UITestHelper.resetLaunchArguments)
+        UITestHelper.launch(app)
         XCTAssertTrue(app.staticTexts["Hexadecimal Output Label"].waitForExistence(timeout: 10))
+
+        // A full screen window has no window controls. If they're showing, an earlier run left
+        // the window smaller (iPadOS remembers arrangements), so fill the screen again first.
+        if isPad && windowControls().exists {
+            arrangeWindow("Fill")
+        }
     }
 
-    // Types a value on the current calculator, one button per character
+    // Types a value on the Hexadecimal calculator, one button per character, and checks the display
+    // shows exactly that. Taps made just after launch are occasionally dropped (one run captured
+    // 2,967 instead of 371,607: the "5" and "A" never landed), so a mismatch clears and retypes.
     private func type(_ value: String) {
-        for character in value {
-            app.buttons[String(character)].tap()
+        let display = app.staticTexts["Hexadecimal Output Label"]
+        for _ in 1...3 {
+            for character in value {
+                app.buttons[String(character)].tap()
+            }
+            if display.label == value {
+                return
+            }
+            app.buttons["AC"].tap()
         }
+        XCTFail("Display shows '\(display.label)' after typing '\(value)' three times")
     }
 
     private func show(_ tab: Tab) {
@@ -192,8 +289,9 @@ final class ScreenshotTests: XCTestCase {
     }
 
     private func capture(_ name: String) {
-        // Let tab transitions, alert presentation and sheet animations finish
-        Thread.sleep(forTimeInterval: 1.0)
+        // Let transitions and animations finish, and give iOS time to fade out the home indicator
+        // (it hides itself after a moment without touches; at 1 s it was in some runs and not others)
+        Thread.sleep(forTimeInterval: 3.0)
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways

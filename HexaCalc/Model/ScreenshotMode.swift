@@ -17,7 +17,7 @@ import UIKit
 //   -ScreenshotColour <0-9>        theme colour index (see ColourNumberConverter), default 3 (green)
 //   -ScreenshotTextColour YES|NO   colour the calculator output text, default NO
 //   -ScreenshotHistoryButton <0-2> 0 = icon, 1 = text label, 2 = hidden, default 0
-//   -ScreenshotTab <0-2>           tab shown at launch: 0 = hex, 1 = binary, 2 = decimal, default 0
+//   -ScreenshotTab <0-3>           default tab setting: 0 = hex, 1 = binary, 2 = decimal, 3 = off (default)
 //   -ScreenshotHistory <name>      seed the Hexadecimal history with a fixed list (see seededHistory)
 //
 // A "-Key value" launch argument lands in UserDefaults' argument domain, which is why the
@@ -40,10 +40,11 @@ enum ScreenshotMode {
         guard isActive else { return }
         let defaults = UserDefaults.standard
 
-        let colourIndex = defaults.object(forKey: "ScreenshotColour") as? Int ?? 3
+        let colourIndex = integer("ScreenshotColour", default: 3)
         let colour = ColourNumberConverter.getColourFromIndex(index: colourIndex)
-        let historyButtonIndex = defaults.object(forKey: "ScreenshotHistoryButton") as? Int ?? 0
-        let tabIndex = defaults.object(forKey: "ScreenshotTab") as? Int ?? 0
+        let historyButtonIndex = integer("ScreenshotHistoryButton", default: 0)
+        // 3 = "Off" (open on the first tab), the app's own default
+        let tabIndex = integer("ScreenshotTab", default: 3)
 
         let preferences = UserPreferences(
             colour: colour,
@@ -100,6 +101,13 @@ enum ScreenshotMode {
         default:
             return nil
         }
+    }
+
+    // Launch argument values arrive as strings ("-ScreenshotColour 1" stores "1"), so
+    // `object(forKey:) as? Int` is always nil; integer(forKey:) parses them
+    private static func integer(_ key: String, default defaultValue: Int) -> Int {
+        guard UserDefaults.standard.object(forKey: key) != nil else { return defaultValue }
+        return UserDefaults.standard.integer(forKey: key)
     }
 
     private static func entry(_ left: String, _ operation: Operation, _ right: String, _ result: String) -> CalculationData {
