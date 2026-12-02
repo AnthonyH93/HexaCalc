@@ -1,6 +1,4 @@
-<img src="DeviceScreenshots/README/app-icon.png" alt="HexaCalc app icon" width="128">
-
-# HexaCalc
+# <img src="DeviceScreenshots/README/app-icon.png" alt="" width="48" align="absmiddle"> HexaCalc
 
 A programmer calculator for iPhone and iPad, with separate hexadecimal, binary and decimal calculators, bitwise operations and 8, 16, 32 or 64-bit word sizes.
 
