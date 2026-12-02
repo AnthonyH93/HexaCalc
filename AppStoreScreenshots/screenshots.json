@@ -1,0 +1,49 @@
+{
+  "appStoreId": "1529225315",
+  "app": {
+    "project": "../HexaCalc.xcodeproj",
+    "scheme": "HexaCalc",
+    "bundleId": "com.example.HexaCalc",
+    "testTarget": "HexaCalcUITests",
+    "testClass": "ScreenshotTests"
+  },
+  "placeholderFiles": {
+    "../TelemetryDeck.xcconfig": "// Placeholder for screenshot builds: no TelemetryDeck app ID, so no analytics are sent\nHexaCalcAppID =\n"
+  },
+  "devices": {
+    "iphone": {
+      "simulator": "Screenshots iPhone 6.9",
+      "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "display": "iphone-6.9"
+    },
+    "ipad": {
+      "simulator": "Screenshots iPad 13",
+      "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "display": "ipad-13",
+      "orientation": "landscapeLeft"
+    }
+  },
+  "locale": {
+    "language": "en-US",
+    "locale": "en_US"
+  },
+  "scenarios": [
+    {"name": "hexadecimal", "test": "testHexadecimal", "references": {"iphone": ["01"], "ipad": ["01", "02"]}},
+    {"name": "binary", "test": "testBinary", "references": {"iphone": ["01", "02"], "ipad": ["01"]}},
+    {"name": "decimal", "test": "testDecimal", "references": {"iphone": ["02"], "ipad": ["01"]}},
+    {"name": "multitasking-slide-over", "test": "testMultitaskingSlideOver", "devices": ["ipad"], "references": {"ipad": ["03"]}},
+    {"name": "multitasking-side-by-side", "test": "testMultitaskingSideBySide", "devices": ["ipad"], "references": {"ipad": ["03"]}},
+    {"name": "custom-orange-binary", "test": "testCustomOrangeBinary", "references": {"iphone": ["03"], "ipad": ["04"]}},
+    {"name": "custom-purple-decimal", "test": "testCustomPurpleDecimal", "references": {"iphone": ["03"], "ipad": ["04"]}},
+    {"name": "custom-yellow-hexadecimal", "test": "testCustomYellowHexadecimal", "references": {"iphone": ["03"], "ipad": ["04"]}},
+    {"name": "custom-brown", "test": "testCustomBrown", "references": {"iphone": ["03"], "ipad": ["04"]}},
+    {"name": "custom-teal", "test": "testCustomTeal", "references": {"iphone": ["03"], "ipad": ["04"]}},
+    {"name": "custom-blue-binary", "test": "testCustomBlueBinary", "references": {"iphone": ["03"], "ipad": ["04"]}},
+    {"name": "calculation-history", "test": "testCalculationHistory", "references": {"iphone": ["04"], "ipad": ["05"]}},
+    {"name": "paste-from-clipboard", "test": "testPasteFromClipboard", "references": {"iphone": ["05"], "ipad": ["06"]}},
+    {"name": "copied-to-clipboard", "test": "testCopiedToClipboard", "references": {"iphone": ["05"], "ipad": ["06"]}},
+    {"name": "settings", "test": "testSettings", "references": {"iphone": ["06"], "ipad": ["07"]}}
+  ]
+}
