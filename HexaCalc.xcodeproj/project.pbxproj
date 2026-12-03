@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1E6472C48B375AB0DAD492D4 /* ScreenshotMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218B72C83EF9D295979C00DA /* ScreenshotMode.swift */; };
 		8DC73473DF154A1AB56A8AD4 /* CalculatorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A663F08D8745E2B3469E80 /* CalculatorViewController.swift */; };
 		9D3E23DA291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D3E23D9291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift */; };
 		9D3E23DC291F6BE300151B44 /* UITestHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D3E23DB291F6BE300151B44 /* UITestHelper.swift */; };
@@ -106,6 +107,7 @@
 		C272D50A28E75D7C00E6C374 /* CalculationData.swift in Sources */ = {isa = PBXBuildFile; fileRef = C272D50928E75D7C00E6C374 /* CalculationData.swift */; };
 		C2D2E1C428DDF90A0094DA13 /* CalculationHistoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D2E1C328DDF90A0094DA13 /* CalculationHistoryViewController.swift */; };
 		CAFE001234567890ABCDEF02 /* CalculationHistoryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE001234567890ABCDEF01 /* CalculationHistoryUITests.swift */; };
+		EBAF46E326FC20D740A27A2B /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24F73DB1045340583B1000B /* ScreenshotTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -119,6 +121,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		218B72C83EF9D295979C00DA /* ScreenshotMode.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
 		9D3E23D9291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexadecimalHexaCalcUITests.swift; sourceTree = "<group>"; };
 		9D3E23DB291F6BE300151B44 /* UITestHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestHelper.swift; sourceTree = "<group>"; };
 		9D6199602D6D82A100F93648 /* DefaultTabViewConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultTabViewConverter.swift; sourceTree = "<group>"; };
@@ -220,6 +223,7 @@
 		C272D50928E75D7C00E6C374 /* CalculationData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationData.swift; sourceTree = "<group>"; };
 		C2D2E1C328DDF90A0094DA13 /* CalculationHistoryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationHistoryViewController.swift; sourceTree = "<group>"; };
 		CAFE001234567890ABCDEF01 /* CalculationHistoryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationHistoryUITests.swift; sourceTree = "<group>"; };
+		E24F73DB1045340583B1000B /* ScreenshotTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		E8A663F08D8745E2B3469E80 /* CalculatorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -275,6 +279,7 @@
 				9DC758302804CD6200BB2953 /* ReviewManager.swift */,
 				9DE9FB4728DC220E00705A4F /* Operation.swift */,
 				C272D50928E75D7C00E6C374 /* CalculationData.swift */,
+				218B72C83EF9D295979C00DA /* ScreenshotMode.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -392,6 +397,7 @@
 				9DC0FFEE2A11000100000003 /* WordSizeUITests.swift */,
 				9D3E23DB291F6BE300151B44 /* UITestHelper.swift */,
 				9DF9A119294C30730074C07D /* SettingsHexaCalcUITests.swift */,
+				E24F73DB1045340583B1000B /* ScreenshotTests.swift */,
 			);
 			path = HexaCalcUITests;
 			sourceTree = "<group>";
@@ -603,6 +609,7 @@
 				CAFE001234567890ABCDEF02 /* CalculationHistoryUITests.swift in Sources */,
 				9D3E23DC291F6BE300151B44 /* UITestHelper.swift in Sources */,
 				9DE32E4228EA97FA00BB222C /* Formatter+BinaryString.swift in Sources */,
+				EBAF46E326FC20D740A27A2B /* ScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -645,6 +652,7 @@
 				8DC73473DF154A1AB56A8AD4 /* CalculatorViewController.swift in Sources */,
 				9DC1BDD22F90ACC3003D5CB5 /* HistoryButtonHost.swift in Sources */,
 				9DC242F225E1EE440038DD63 /* UIHelper.swift in Sources */,
+				1E6472C48B375AB0DAD492D4 /* ScreenshotMode.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -854,7 +862,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				INFOPLIST_FILE = HexaCalc/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -876,7 +884,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				INFOPLIST_FILE = HexaCalc/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
