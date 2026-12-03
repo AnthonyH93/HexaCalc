@@ -139,6 +139,13 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         }
         previousLaunchesEntryCount = calculationHistory.count
         historyPersistedOnLastSync = persistHistory
+        #if DEBUG
+        // Screenshot mode replaces any saved history and shows the seeded entries as this session's
+        if let seededHistory = ScreenshotMode.seededHistory(for: telemetryTab) {
+            calculationHistory = seededHistory
+            previousLaunchesEntryCount = 0
+        }
+        #endif
     }
 
     func requestReviewAfterCalculation() {
@@ -315,6 +322,10 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         )
         present(alert, animated: true, completion: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            #if DEBUG
+            // App Store screenshot UI tests: keep the alert up until it has been captured
+            if ScreenshotMode.keepsTransientAlerts { return }
+            #endif
             alert.dismiss(animated: true, completion: nil)
         }
         telemetryManager.sendCalculatorSignal(tab: telemetryTab, action: TelemetryCalculatorAction.Copy)
@@ -370,8 +381,17 @@ class CalculatorViewController: UIViewController, HistoryButtonHost {
         button.accessibilityIdentifier = "Word Size Button"
         view.addSubview(button)
 
+        // On iPadOS 26 a windowed app has its window controls (close/minimise/full screen)
+        // in the top-left corner, over the button. This guide's leading edge moves right
+        // past them only when they're showing; in full screen it matches the safe area.
+        let leadingGuide: UILayoutGuide
+        if #available(iOS 26.0, *) {
+            leadingGuide = view.layoutGuide(for: .safeArea(cornerAdaptation: .horizontal))
+        } else {
+            leadingGuide = view.safeAreaLayoutGuide
+        }
         NSLayoutConstraint.activate([
-            button.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            button.leadingAnchor.constraint(equalTo: leadingGuide.leadingAnchor, constant: 16),
             button.heightAnchor.constraint(equalToConstant: 44)
         ])
         wordSizeButton = button
