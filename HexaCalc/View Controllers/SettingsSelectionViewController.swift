@@ -26,7 +26,15 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
     static let identifier = "SettingsSelectionVC"
     
     var selectionList: [String]?
+    // The saved value currently selected (a row index unless rowValues is set)
     var selectedIndex: Int?
+    // Saved value for each row, when it isn't simply the row index (e.g. default tab,
+    // where "Off" stays saved as 3 and Octal is saved as 4)
+    var rowValues: [Int]?
+
+    private func value(forRow row: Int) -> Int {
+        rowValues?[row] ?? row
+    }
     var preferences: UserPreferences?
     var selectionType: SelectionType?
     var name: String?
@@ -100,7 +108,7 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
         }
         
         // Currently selected index
-        if indexPath.row == selectedIndex {
+        if value(forRow: indexPath.row) == selectedIndex {
             cell.configure(isSelected: true, colour: stateController?.convValues.colour ?? .systemGreen)
         }
         // Alternate choice
@@ -112,7 +120,7 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
     
     // method to run when table view cell is tapped
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        selectionChanged(index: indexPath.row)
+        selectionChanged(index: value(forRow: indexPath.row))
     }
     
     func selectionChanged(index: Int) {
@@ -126,7 +134,7 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
                     shouldSavePreferences = true
                     let colour = ColourNumberConverter.getColourFromIndex(index: index)
                     userPreferences = UserPreferences(colour: colour, colourNum: Int64(index),
-                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                                       setCalculatorTextColour: preferences.setCalculatorTextColour,
                                                       copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                                       historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -156,7 +164,7 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
                 if preferences.copyActionIndex != index {
                     shouldSavePreferences = true
                     userPreferences = UserPreferences(colour: preferences.colour, colourNum: preferences.colourNum,
-                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                                       setCalculatorTextColour: preferences.setCalculatorTextColour,
                                                       copyActionIndex: Int32(index), pasteActionIndex: preferences.pasteActionIndex,
                                                       historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -176,7 +184,7 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
                 if preferences.pasteActionIndex != index {
                     shouldSavePreferences = true
                     userPreferences = UserPreferences(colour: preferences.colour, colourNum: preferences.colourNum,
-                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                                       setCalculatorTextColour: preferences.setCalculatorTextColour,
                                                       copyActionIndex: preferences.copyActionIndex, pasteActionIndex: Int32(index),
                                                       historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: preferences.defaultTabIndex,
@@ -196,7 +204,7 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
                 if preferences.historyButtonViewIndex != index {
                     shouldSavePreferences = true
                     userPreferences = UserPreferences(colour: preferences.colour, colourNum: preferences.colourNum,
-                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                                       setCalculatorTextColour: preferences.setCalculatorTextColour,
                                                       copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                                       historyButtonViewIndex: Int32(index), defaultTabIndex: preferences.defaultTabIndex,
@@ -216,7 +224,7 @@ class SettingsSelectionViewController: UIViewController, UITableViewDelegate, UI
                 if preferences.defaultTabIndex != index {
                     shouldSavePreferences = true
                     userPreferences = UserPreferences(colour: preferences.colour, colourNum: preferences.colourNum,
-                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState,
+                                                      hexTabState: preferences.hexTabState, binTabState: preferences.binTabState, decTabState: preferences.decTabState, octTabState: preferences.octTabState,
                                                       setCalculatorTextColour: preferences.setCalculatorTextColour,
                                                       copyActionIndex: preferences.copyActionIndex, pasteActionIndex: preferences.pasteActionIndex,
                                                       historyButtonViewIndex: preferences.historyButtonViewIndex, defaultTabIndex: Int32(index),

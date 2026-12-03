@@ -55,6 +55,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                             hexTabState: true,
                             binTabState: loadedPreferences.binTabState,
                             decTabState: loadedPreferences.decTabState,
+                            octTabState: loadedPreferences.octTabState,
                             setCalculatorTextColour: loadedPreferences.setCalculatorTextColour,
                             copyActionIndex: loadedPreferences.copyActionIndex,
                             pasteActionIndex: loadedPreferences.pasteActionIndex,
@@ -83,6 +84,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                             hexTabState: loadedPreferences.hexTabState,
                             binTabState: loadedPreferences.binTabState,
                             decTabState: loadedPreferences.decTabState,
+                            octTabState: loadedPreferences.octTabState,
                             setCalculatorTextColour: loadedPreferences.setCalculatorTextColour,
                             copyActionIndex: loadedPreferences.copyActionIndex,
                             pasteActionIndex: loadedPreferences.pasteActionIndex,
@@ -105,7 +107,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 print("Couldn't read file. Error: \(error)")
             }
         }
-        
+        else {
+            // New install: there are no pre-1.6.0 preferences or icon to migrate. Without
+            // this, the migration above runs on the launch after the user's first Settings
+            // change, resetting their colour, default tab and history button view and
+            // showing the system "You have changed the icon" alert.
+            UserDefaults.standard.set(true, forKey: "UpdatedIconSetupComplete")
+        }
+
         return true
     }
 

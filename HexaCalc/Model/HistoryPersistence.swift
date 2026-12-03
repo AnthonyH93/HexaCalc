@@ -10,14 +10,14 @@ import Foundation
 import os.log
 
 // Saves each calculator's calculation history as JSON in the Documents directory
-// (history_hex.json, history_binary.json, history_decimal.json). There's no entry cap:
+// (history_hex.json, history_binary.json, history_decimal.json, history_octal.json). There's no entry cap:
 // entries are tiny, and Settings > Clear History is the escape valve.
 //
 // Writes and deletes run in order on a serial background queue so saving after every
 // calculation never blocks the UI; loads wait for any queued writes to finish first.
 struct HistoryPersistence {
 
-    static let allIdentifiers = ["hex", "binary", "decimal"]
+    static let allIdentifiers = ["hex", "binary", "decimal", "octal"]
 
     private static let queue = DispatchQueue(label: "HexaCalc.HistoryPersistence", qos: .utility)
 

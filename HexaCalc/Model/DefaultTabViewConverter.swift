@@ -20,6 +20,8 @@ class DefaultTabViewConverter {
             return "Decimal"
         case 3:
             return "Off"
+        case 4:
+            return "Octal"
         default:
             return "Off"
         }

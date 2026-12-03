@@ -10,6 +10,7 @@
 		1E6472C48B375AB0DAD492D4 /* ScreenshotMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218B72C83EF9D295979C00DA /* ScreenshotMode.swift */; };
 		8DC73473DF154A1AB56A8AD4 /* CalculatorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8A663F08D8745E2B3469E80 /* CalculatorViewController.swift */; };
 		9D3E23DA291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D3E23D9291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift */; };
+		9DC0FFEE2C11000100000004 /* OctalHexaCalcUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC0FFEE2C11000100000003 /* OctalHexaCalcUITests.swift */; };
 		9D3E23DC291F6BE300151B44 /* UITestHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D3E23DB291F6BE300151B44 /* UITestHelper.swift */; };
 		9D6199612D6D82B000F93648 /* DefaultTabViewConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D6199602D6D82A100F93648 /* DefaultTabViewConverter.swift */; };
 		9D6199632D6EE13A00F93648 /* HexaCalcTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D6199622D6EE13A00F93648 /* HexaCalcTabBarController.swift */; };
@@ -97,6 +98,7 @@
 		9DEF249724C553F000701F5B /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEF249624C553F000701F5B /* AppDelegate.swift */; };
 		9DEF249924C553F000701F5B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEF249824C553F000701F5B /* SceneDelegate.swift */; };
 		9DEF249B24C553F000701F5B /* HexadecimalViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEF249A24C553F000701F5B /* HexadecimalViewController.swift */; };
+		9DC0FFEE2C11000100000002 /* OctalViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC0FFEE2C11000100000001 /* OctalViewController.swift */; };
 		9DEF249D24C553F000701F5B /* BinaryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DEF249C24C553F000701F5B /* BinaryViewController.swift */; };
 		9DEF24A024C553F000701F5B /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9DEF249E24C553F000701F5B /* Main.storyboard */; };
 		9DEF24A324C553F000701F5B /* HexaCalc.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 9DEF24A124C553F000701F5B /* HexaCalc.xcdatamodeld */; };
@@ -123,6 +125,7 @@
 /* Begin PBXFileReference section */
 		218B72C83EF9D295979C00DA /* ScreenshotMode.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotMode.swift; sourceTree = "<group>"; };
 		9D3E23D9291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexadecimalHexaCalcUITests.swift; sourceTree = "<group>"; };
+		9DC0FFEE2C11000100000003 /* OctalHexaCalcUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OctalHexaCalcUITests.swift; sourceTree = "<group>"; };
 		9D3E23DB291F6BE300151B44 /* UITestHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestHelper.swift; sourceTree = "<group>"; };
 		9D6199602D6D82A100F93648 /* DefaultTabViewConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultTabViewConverter.swift; sourceTree = "<group>"; };
 		9D6199622D6EE13A00F93648 /* HexaCalcTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexaCalcTabBarController.swift; sourceTree = "<group>"; };
@@ -212,6 +215,7 @@
 		9DEF249624C553F000701F5B /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9DEF249824C553F000701F5B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		9DEF249A24C553F000701F5B /* HexadecimalViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexadecimalViewController.swift; sourceTree = "<group>"; };
+		9DC0FFEE2C11000100000001 /* OctalViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OctalViewController.swift; sourceTree = "<group>"; };
 		9DEF249C24C553F000701F5B /* BinaryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinaryViewController.swift; sourceTree = "<group>"; };
 		9DEF249F24C553F000701F5B /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		9DEF24A224C553F000701F5B /* HexaCalc.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = HexaCalc.xcdatamodel; sourceTree = "<group>"; };
@@ -251,6 +255,7 @@
 			children = (
 				E8A663F08D8745E2B3469E80 /* CalculatorViewController.swift */,
 				9DEF249A24C553F000701F5B /* HexadecimalViewController.swift */,
+				9DC0FFEE2C11000100000001 /* OctalViewController.swift */,
 				9DEF249C24C553F000701F5B /* BinaryViewController.swift */,
 				9DEF24BD24C5578300701F5B /* DecimalViewController.swift */,
 				9D8F9A2824E6438800F32A2C /* SettingsViewController.swift */,
@@ -394,6 +399,7 @@
 				CAFE001234567890ABCDEF01 /* CalculationHistoryUITests.swift */,
 				9DC4DA1929457F2C00D1652E /* DecimalHexaCalcUITests.swift */,
 				9D3E23D9291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift */,
+				9DC0FFEE2C11000100000003 /* OctalHexaCalcUITests.swift */,
 				9DC0FFEE2A11000100000003 /* WordSizeUITests.swift */,
 				9D3E23DB291F6BE300151B44 /* UITestHelper.swift */,
 				9DF9A119294C30730074C07D /* SettingsHexaCalcUITests.swift */,
@@ -604,6 +610,7 @@
 				9DF9A11A294C30730074C07D /* SettingsHexaCalcUITests.swift in Sources */,
 				9DC4DA182944367500D1652E /* BinaryHexaCalcUITests.swift in Sources */,
 				9D3E23DA291F6B9700151B44 /* HexadecimalHexaCalcUITests.swift in Sources */,
+				9DC0FFEE2C11000100000004 /* OctalHexaCalcUITests.swift in Sources */,
 				9DC0FFEE2A11000100000004 /* WordSizeUITests.swift in Sources */,
 				9DE32E4028EA97AC00BB222C /* BasicHexaCalcUITests.swift in Sources */,
 				CAFE001234567890ABCDEF02 /* CalculationHistoryUITests.swift in Sources */,
@@ -624,6 +631,7 @@
 				9DC758212802842E00BB2953 /* SettingsSelectionViewController.swift in Sources */,
 				9DC8453E2D8A77170068519E /* TelemetryManager.swift in Sources */,
 				9DEF249B24C553F000701F5B /* HexadecimalViewController.swift in Sources */,
+				9DC0FFEE2C11000100000002 /* OctalViewController.swift in Sources */,
 				9D8F9A2924E6438800F32A2C /* SettingsViewController.swift in Sources */,
 				9DC7582B2803EDF200BB2953 /* CopyOrPasteActionConverter.swift in Sources */,
 				9D6199632D6EE13A00F93648 /* HexaCalcTabBarController.swift in Sources */,

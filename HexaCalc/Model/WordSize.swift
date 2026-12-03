@@ -22,6 +22,8 @@ enum WordSize: Int, CaseIterable {
 
     var bits: Int { rawValue }
     var hexDigits: Int { bits / 4 }
+    // Maximum octal digits for this width: 8→3, 16→6, 32→11, 64→22
+    var octalDigits: Int { (bits + 2) / 3 }
     var title: String { "\(bits)-bit" }
 
     // Mask selecting the low `bits` bits of a 64-bit pattern
@@ -51,6 +53,18 @@ enum WordSize: Int, CaseIterable {
     // Unpadded uppercase hex digits of the value's bit pattern ("FF" for -1 at 8 bits)
     func hexString(_ value: Int64) -> String {
         String(pattern(value), radix: 16).uppercased()
+    }
+
+    // Unpadded octal digits of the value's bit pattern ("377" for -1 at 8 bits)
+    func octalString(_ value: Int64) -> String {
+        String(pattern(value), radix: 8)
+    }
+
+    // True if an unsigned octal pattern fits in `bits` bits. A digit count alone isn't
+    // enough: 8-bit allows 3 digits but only up to 377, so 777 must be rejected.
+    func fits(octalPattern: String) -> Bool {
+        guard let unsigned = UInt64(octalPattern, radix: 8) else { return false } // >64 bits fails here
+        return unsigned & ~mask == 0
     }
 
     // Unpadded binary digits of the value's bit pattern ("11111111" for -1 at 8 bits)

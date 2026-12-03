@@ -60,7 +60,7 @@ class HexadecimalViewController: CalculatorViewController {
     override var telemetryTab: TelemetryTab { .Hexadecimal }
     override var historyFlagReadMask: Int32 { 4 }
     override var historyFlagShift: Int32 { 2 }
-    override var historyFlagClearMask: Int32 { 3 }
+    override var historyFlagClearMask: Int32 { 11 }
     override var historyFileIdentifier: String { "hex" }
 
     override func deleteLastDigit() {

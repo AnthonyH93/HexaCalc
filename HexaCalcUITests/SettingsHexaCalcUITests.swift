@@ -43,6 +43,9 @@ class SettingsHexaCalcUITests: XCTestCase {
             let sw = app.switches[name]
             if sw.exists, (sw.value as? String) == "0" { sw.tap() }
         }
+        // Octal's default is off
+        let octalSwitch = app.switches["Octal"]
+        if octalSwitch.exists, (octalSwitch.value as? String) == "1" { octalSwitch.tap() }
     }
 
     func testTabDisabling() throws {
@@ -98,6 +101,26 @@ class SettingsHexaCalcUITests: XCTestCase {
         XCTAssert(tabBar.buttons["Settings"].exists)
     }
 
+    func testOctalTabIsOffByDefaultAndToggles() throws {
+        let app = XCUIApplication()
+        let tabBar = app.tabBars["Tab Bar"]
+
+        // Off unless turned on (tearDown in OctalHexaCalcUITests turns it back off)
+        let octalSwitch = app.switches["Octal"]
+        XCTAssert(octalSwitch.waitForExistence(timeout: 3))
+        XCTAssertEqual(octalSwitch.value as? String, "0")
+        XCTAssertFalse(tabBar.buttons["Octal"].exists)
+
+        octalSwitch.tap()
+        XCTAssert(tabBar.buttons["Octal"].waitForExistence(timeout: 2))
+        tabBar.buttons["Octal"].tap()
+        XCTAssert(app.staticTexts["Octal Output Label"].waitForExistence(timeout: 2))
+
+        tabBar.buttons["Settings"].tap()
+        octalSwitch.tap()
+        XCTAssertFalse(tabBar.buttons["Octal"].exists)
+    }
+
     func testThemeColourChange() throws {
         let app = XCUIApplication()
 
@@ -124,7 +147,7 @@ class SettingsHexaCalcUITests: XCTestCase {
         // Navigate to Default Selected Tab selection — tapping a row auto-pops back
         app.tables.staticTexts["Override Default Selected Tab"].tap()
 
-        // The selection list shows ["Hexadecimal", "Binary", "Decimal", "Off"]
+        // The selection list shows ["Hexadecimal", "Binary", "Decimal", "Octal", "Off"]
         // Select "Decimal" and auto-pop back to Settings
         app.tables.staticTexts["Decimal"].tap()
 
