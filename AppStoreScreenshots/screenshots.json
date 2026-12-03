@@ -30,9 +30,10 @@
     "locale": "en_US"
   },
   "scenarios": [
-    {"name": "hexadecimal", "test": "testHexadecimal", "references": {"iphone": ["01"], "ipad": ["01", "02"]}},
-    {"name": "binary", "test": "testBinary", "references": {"iphone": ["01", "02"], "ipad": ["01"]}},
-    {"name": "decimal", "test": "testDecimal", "references": {"iphone": ["02"], "ipad": ["01"]}},
+    {"name": "hexadecimal", "test": "testHexadecimal", "orientation": "portrait", "references": {"iphone": ["01"], "ipad": ["01"]}},
+    {"name": "binary", "test": "testBinary", "orientation": "portrait", "references": {"iphone": ["01", "02"], "ipad": ["01"]}},
+    {"name": "decimal", "test": "testDecimal", "orientation": "portrait", "references": {"iphone": ["02"], "ipad": ["01"]}},
+    {"name": "hexadecimal-landscape", "test": "testHexadecimalLandscape", "devices": ["ipad"], "references": {"ipad": ["02"]}},
     {"name": "multitasking-slide-over", "test": "testMultitaskingSlideOver", "devices": ["ipad"], "references": {"ipad": ["03"]}},
     {"name": "multitasking-side-by-side", "test": "testMultitaskingSideBySide", "devices": ["ipad"], "references": {"ipad": ["03"]}},
     {"name": "custom-orange-binary", "test": "testCustomOrangeBinary", "references": {"iphone": ["03"], "ipad": ["04"]}},
