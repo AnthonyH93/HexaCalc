@@ -45,19 +45,25 @@ final class ScreenshotTests: XCTestCase {
                           "Screenshot scenarios only run from the capture script")
         continueAfterFailure = false
         app = XCUIApplication()
-        // The iPad set is landscape
+        // The iPad set is landscape, apart from its first image (see the calculator tests).
+        // Must match each device's and scenario's "orientation" in screenshots.json.
         XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
     }
 
     // MARK: - Calculators
 
+    // The first iPad image shows these three side by side on portrait iPads, so they're portrait
+    // on every device ("orientation": "portrait" in screenshots.json)
+
     func testHexadecimal() {
+        XCUIDevice.shared.orientation = .portrait
         launch()
         type(mainValue)
         capture("hexadecimal")
     }
 
     func testBinary() {
+        XCUIDevice.shared.orientation = .portrait
         launch()
         type(mainValue)
         show(.binary)
@@ -65,10 +71,20 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func testDecimal() {
+        XCUIDevice.shared.orientation = .portrait
         launch()
         type(mainValue)
         show(.decimal)
         capture("decimal")
+    }
+
+    // The second iPad image ("Built to natively support all iPad usage patterns") shows the
+    // Hexadecimal calculator on a landscape iPad
+    func testHexadecimalLandscape() throws {
+        try XCTSkipUnless(isPad, "Only the iPad set has a landscape calculator")
+        launch()
+        type(mainValue)
+        capture("hexadecimal-landscape")
     }
 
     // MARK: - Customization (the "Fully customizable" grid)
