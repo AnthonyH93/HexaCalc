@@ -62,4 +62,19 @@ struct DataPersistence {
     static func saveWordSize(_ wordSize: WordSize) {
         UserDefaults.standard.set(wordSize.bits, forKey: wordSizeKey)
     }
+
+    // Whether calculation history is kept between launches. Also in UserDefaults for the
+    // same reason as the word size, and so UI tests can pin it off with a launch argument.
+    // Defaults to on.
+    private static let persistHistoryKey = "PersistCalculationHistory"
+
+    static func loadPersistHistory() -> Bool {
+        // bool(forKey:) also understands "YES"/"NO" passed as a launch argument
+        guard UserDefaults.standard.object(forKey: persistHistoryKey) != nil else { return true }
+        return UserDefaults.standard.bool(forKey: persistHistoryKey)
+    }
+
+    static func savePersistHistory(_ persist: Bool) {
+        UserDefaults.standard.set(persist, forKey: persistHistoryKey)
+    }
 }

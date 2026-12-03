@@ -265,7 +265,12 @@ class CalculationHistoryUITests: XCTestCase {
 
     private func openHistory(_ app: XCUIApplication) {
         app.buttons["History Button"].tap()
-        XCTAssert(app.staticTexts["Calculation History"].waitForExistence(timeout: 2))
+        // A tap that lands while a tab switch is still animating can be dropped, so try
+        // once more before failing
+        if !app.staticTexts["Calculation History"].waitForExistence(timeout: 2) {
+            app.buttons["History Button"].tap()
+            XCTAssert(app.staticTexts["Calculation History"].waitForExistence(timeout: 3))
+        }
     }
 
     private func assertHistoryContains(_ app: XCUIApplication, _ equation: String) {
@@ -409,5 +414,138 @@ class CalculationHistoryUITests: XCTestCase {
         openHistory(app)
         assertHistoryContains(app, "√ 9 = 3")
         app.buttons["close"].tap()
+    }
+
+    // MARK: Saved history
+
+    // Launches with history saving on (UITestHelper pins it off for every other test)
+    // and clears anything saved by an earlier run
+    private func launchWithSavedHistory(_ app: XCUIApplication) {
+        app.launchArguments += ["-PersistCalculationHistory", "YES"]
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Settings"].tap()
+        let historySw = app.switches["Calculation History"]
+        if (historySw.value as? String) == "0" { historySw.tap() }
+        clearAllHistory(app)
+    }
+
+    private func clearAllHistory(_ app: XCUIApplication) {
+        app.tabBars["Tab Bar"].buttons["Settings"].tap()
+        let clearHistoryRow = app.tables.staticTexts["Clear All History"]
+        XCTAssert(clearHistoryRow.waitForExistence(timeout: 3))
+        clearHistoryRow.tap()
+        // Wait for the confirmation alert to dismiss itself
+        XCTAssert(app.alerts["All History Cleared"].waitForNonExistence(timeout: 4))
+    }
+
+    func testHistoryIsKeptAfterRelaunch() throws {
+        let app = XCUIApplication()
+        launchWithSavedHistory(app)
+        app.tabBars["Tab Bar"].buttons["Hexadecimal"].tap()
+        UITestHelper.clear(app: app)
+
+        app.buttons["A"].tap()
+        UITestHelper.add(app: app)
+        app.buttons["B"].tap()
+        UITestHelper.equals(app: app)
+        XCTAssert(UITestHelper.assertResult(app: app, expected: "15", calculator: 0))
+
+        app.terminate()
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Hexadecimal"].tap()
+
+        openHistory(app)
+        assertHistoryContains(app, "A + B = 15")
+        XCTAssert(app.tables.staticTexts["Today"].exists, "Expected entries grouped under a \"Today\" header")
+        app.buttons["close"].tap()
+
+        // Clear All History deletes the saved copy too
+        clearAllHistory(app)
+        app.terminate()
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Hexadecimal"].tap()
+        openHistory(app)
+        XCTAssertEqual(app.tables.cells.count, 0)
+    }
+
+    func testClearSessionHistoryKeepsEarlierLaunches() throws {
+        let app = XCUIApplication()
+        launchWithSavedHistory(app)
+        let tabBar = app.tabBars["Tab Bar"]
+
+        // Previous launch: A + B = 15
+        tabBar.buttons["Hexadecimal"].tap()
+        UITestHelper.clear(app: app)
+        app.buttons["A"].tap()
+        UITestHelper.add(app: app)
+        app.buttons["B"].tap()
+        UITestHelper.equals(app: app)
+        XCTAssert(UITestHelper.assertResult(app: app, expected: "15", calculator: 0))
+
+        // This launch: 1 + 1 = 2
+        app.terminate()
+        UITestHelper.launch(app)
+        tabBar.buttons["Hexadecimal"].tap()
+        UITestHelper.clear(app: app)
+        app.buttons["1"].tap()
+        UITestHelper.add(app: app)
+        app.buttons["1"].tap()
+        UITestHelper.equals(app: app)
+        XCTAssert(UITestHelper.assertResult(app: app, expected: "2", calculator: 0))
+
+        tabBar.buttons["Settings"].tap()
+        let clearSessionRow = app.tables.staticTexts["Clear Session History"]
+        XCTAssert(clearSessionRow.waitForExistence(timeout: 3))
+        clearSessionRow.tap()
+        XCTAssert(app.alerts["Session History Cleared"].waitForNonExistence(timeout: 4))
+
+        tabBar.buttons["Hexadecimal"].tap()
+        openHistory(app)
+        assertHistoryContains(app, "A + B = 15")
+        XCTAssertFalse(app.tables.staticTexts["1 + 1 = 2"].exists)
+        app.buttons["close"].tap()
+
+        // The removal was saved, so a relaunch still only has the earlier entry
+        app.terminate()
+        UITestHelper.launch(app)
+        tabBar.buttons["Hexadecimal"].tap()
+        openHistory(app)
+        assertHistoryContains(app, "A + B = 15")
+        XCTAssertFalse(app.tables.staticTexts["1 + 1 = 2"].exists)
+        app.buttons["close"].tap()
+        clearAllHistory(app)
+    }
+
+    func testTurningOffSavedHistoryDeletesSavedEntries() throws {
+        let app = XCUIApplication()
+        launchWithSavedHistory(app)
+        app.tabBars["Tab Bar"].buttons["Decimal"].tap()
+        UITestHelper.clear(app: app)
+
+        app.buttons["2"].tap()
+        UITestHelper.add(app: app)
+        app.buttons["3"].tap()
+        UITestHelper.equals(app: app)
+        XCTAssert(UITestHelper.assertResult(app: app, expected: "5", calculator: 2))
+
+        // Turning saving off deletes what's on disk but keeps this launch's history
+        app.tabBars["Tab Bar"].buttons["Settings"].tap()
+        let persistSw = app.switches["Save History Between Launches"]
+        XCTAssert(persistSw.waitForExistence(timeout: 2))
+        XCTAssertEqual(persistSw.value as? String, "1")
+        persistSw.tap()
+        XCTAssertEqual(persistSw.value as? String, "0")
+
+        app.tabBars["Tab Bar"].buttons["Decimal"].tap()
+        openHistory(app)
+        assertHistoryContains(app, "2 + 3 = 5")
+        app.buttons["close"].tap()
+
+        // The launch argument turns saving back on for the relaunch, but nothing was kept
+        app.terminate()
+        UITestHelper.launch(app)
+        app.tabBars["Tab Bar"].buttons["Decimal"].tap()
+        openHistory(app)
+        XCTAssertEqual(app.tables.cells.count, 0)
     }
 }

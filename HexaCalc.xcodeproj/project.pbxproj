@@ -23,6 +23,7 @@
 		9DAE268D24C68C300070B965 /* Formatter+ScientificNotation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAE268C24C68C300070B965 /* Formatter+ScientificNotation.swift */; };
 		9DAE269524C7F77A0070B965 /* StateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAE269424C7F77A0070B965 /* StateController.swift */; };
 		9DC0FFEE2A11000100000002 /* WordSize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC0FFEE2A11000100000001 /* WordSize.swift */; };
+		9DC0FFEE2B11000100000002 /* HistoryPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC0FFEE2B11000100000001 /* HistoryPersistence.swift */; };
 		9DC0FFEE2A11000100000004 /* WordSizeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC0FFEE2A11000100000003 /* WordSizeUITests.swift */; };
 		9DC1BDD22F90ACC3003D5CB5 /* HistoryButtonHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC1BDD12F90ACC3003D5CB5 /* HistoryButtonHost.swift */; };
 		9DC242F225E1EE440038DD63 /* UIHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC242F125E1EE440038DD63 /* UIHelper.swift */; };
@@ -135,6 +136,7 @@
 		9DAE268C24C68C300070B965 /* Formatter+ScientificNotation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Formatter+ScientificNotation.swift"; sourceTree = "<group>"; };
 		9DAE269424C7F77A0070B965 /* StateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateController.swift; sourceTree = "<group>"; };
 		9DC0FFEE2A11000100000001 /* WordSize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSize.swift; sourceTree = "<group>"; };
+		9DC0FFEE2B11000100000001 /* HistoryPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryPersistence.swift; sourceTree = "<group>"; };
 		9DC0FFEE2A11000100000003 /* WordSizeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSizeUITests.swift; sourceTree = "<group>"; };
 		9DC1BDD12F90ACC3003D5CB5 /* HistoryButtonHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryButtonHost.swift; sourceTree = "<group>"; };
 		9DC242F125E1EE440038DD63 /* UIHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIHelper.swift; sourceTree = "<group>"; };
@@ -268,6 +270,7 @@
 				9D8F9A2A24E8DCE700F32A2C /* UserPreferences.swift */,
 				9DA0D7ED250B270800F72051 /* DataPersistence.swift */,
 				9DC0FFEE2A11000100000001 /* WordSize.swift */,
+				9DC0FFEE2B11000100000001 /* HistoryPersistence.swift */,
 				9DC242F125E1EE440038DD63 /* UIHelper.swift */,
 				9DC758262802A83500BB2953 /* ColourNumberConverter.swift */,
 				9DC7582A2803EDF200BB2953 /* CopyOrPasteActionConverter.swift */,
@@ -631,6 +634,7 @@
 				9D979A9A25E767D500357754 /* UIWindow+isLandscape.swift in Sources */,
 				9DA0D7EE250B270800F72051 /* DataPersistence.swift in Sources */,
 				9DC0FFEE2A11000100000002 /* WordSize.swift in Sources */,
+				9DC0FFEE2B11000100000002 /* HistoryPersistence.swift in Sources */,
 				9DE9FB4828DC220E00705A4F /* Operation.swift in Sources */,
 				9DEF24A324C553F000701F5B /* HexaCalc.xcdatamodeld in Sources */,
 				9D8460252A46C182008C5A99 /* HistoryButtonViewConverter.swift in Sources */,

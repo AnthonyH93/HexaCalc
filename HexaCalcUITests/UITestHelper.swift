@@ -45,7 +45,10 @@ class UITestHelper {
         // calculation (on a simulator, every time), and the prompt swallows every tap
         // until dismissed — failing whichever test happens to be running. Pinning the
         // count it reads at 0 means the prompt never appears.
-        ("-ReviewWorthyActionCount", "0")
+        ("-ReviewWorthyActionCount", "0"),
+        // History is saved to disk by default, which would carry one test's calculations
+        // into the next. Tests that cover saving pass "YES" themselves.
+        ("-PersistCalculationHistory", "NO")
     ]
 
     // Launch (or relaunch) the app with the reset arguments above. Use this instead of
