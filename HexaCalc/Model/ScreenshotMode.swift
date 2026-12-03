@@ -52,6 +52,8 @@ enum ScreenshotMode {
             hexTabState: true,
             binTabState: true,
             decTabState: true,
+            // Octal is off by default, as in a fresh install
+            octTabState: false,
             setCalculatorTextColour: defaults.bool(forKey: "ScreenshotTextColour"),
             copyActionIndex: 0,
             pasteActionIndex: 1,
